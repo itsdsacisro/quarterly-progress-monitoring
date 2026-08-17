@@ -1,0 +1,51 @@
+{
+    "properties": [
+        {
+            "name": "cas.login-enabled",
+            "type": "java.lang.Boolean",
+            "description": "Enables or disables CAS (Central Authentication Service) single sign-on login."
+        },
+        {
+            "name": "cas.server-url",
+            "type": "java.lang.String",
+            "description": "Base URL of the CAS server (e.g. https://cas.example.com/cas)."
+        },
+        {
+            "name": "cas.login-url",
+            "type": "java.lang.String",
+            "description": "Full CAS login endpoint URL (e.g. https://cas.example.com/cas/login)."
+        },
+        {
+            "name": "cas.logout-url",
+            "type": "java.lang.String",
+            "description": "Full CAS logout endpoint URL (e.g. https://cas.example.com/cas/logout)."
+        },
+        {
+            "name": "cas.ssl-validation-disabled",
+            "type": "java.lang.Boolean",
+            "defaultValue": false,
+            "description": "Disables SSL certificate validation for the CAS server. Set to true ONLY in dev environments with self-signed/expired certificates. NEVER true in production."
+        },
+        {
+            "name": "app.service-url",
+            "type": "java.lang.String",
+            "description": "Base URL of this application, used for constructing CAS service callback URLs (e.g. http://localhost:8080/)."
+        },
+        {
+            "name": "form.login-enabled",
+            "type": "java.lang.Boolean",
+            "description": "Enables or disables form-based (username/password) login. Set to true to allow local login, false to rely solely on CAS."
+        },
+        {
+            "name": "file.upload-dir",
+            "type": "java.lang.String",
+            "description": "Directory path where uploaded files are stored. Leave empty to use the application default."
+        },
+        {
+            "name": "app.cowaa.enabled",
+            "type": "java.lang.Boolean",
+            "defaultValue": false,
+            "description": "Enables or disables the COWAA (Committee on Women in Agriculture and Allied sectors) feature."
+        }
+    ]
+}
