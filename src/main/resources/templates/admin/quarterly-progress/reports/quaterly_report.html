@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{header :: headerFragment(title='Quarterly Progress Report')}">
+</head>
+
+<body>
+    <style>
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h2,
+        h3 {
+            text-align: center;
+            color: #2b6cb0;
+            margin-bottom: 20px;
+            border-left: none;
+            background: none;
+            padding: 0;
+        }
+
+        .header-main-title {
+            text-align: center;
+            font-weight: bold;
+            color: #2b6cb0;
+            padding: 20px;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            font-size: 1.2em;
+        }
+
+        .section-title {
+            background: #ebf8ff;
+            color: #2c5282;
+            padding: 10px;
+            border-left: 5px solid #2b6cb0;
+            margin: 25px 0 15px 0;
+            font-weight: bold;
+        }
+
+        .sub-header {
+            background-color: #f8fafc;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            table-layout: fixed;
+        }
+
+        th,
+        td {
+            border: 1px solid #cbd5e0;
+            padding: 12px;
+            vertical-align: top;
+            font-size: 0.95em;
+        }
+
+        .val-box {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            min-height: 38px;
+            box-sizing: border-box;
+            color: #2d3748;
+            font-weight: 500;
+        }
+
+        .instruction {
+            font-size: 12px;
+            font-style: italic;
+            color: #718096;
+            background: #fdfdfd;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            margin-top: 40px;
+            background: #f7fafc;
+            padding: 10px;
+            border-radius: 5px;
+            border-bottom: 2px solid #2b6cb0;
+            text-align: left;
+            font-size: 1.1em;
+        }
+
+        .btn {
+            background: #2b6cb0;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .pagetitle {
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #2c5282;
+        }
+
+        .btn-print {
+            background: #4a5568;
+            margin-right: 10px;
+        }
+
+        .btn-print:hover {
+            background: #2d3748;
+        }
+
+        @media print {
+
+            .btn,
+            .btn-print,
+            .pagetitle,
+            .header,
+            .sidebar,
+            .top-bar-fragment,
+            .side-bar-fragment,
+            nav,
+            .alert {
+                display: none !important;
+            }
+
+            .container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+
+            body {
+                background: white !important;
+            }
+
+            #main {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+        }
+
+        .header-info-box {
+            margin-bottom: 30px;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 5px;
+            background: #f7fafc;
+            color: #2d3748;
+        }
+
+        .header-info-box strong {
+            color: #2c5282;
+        }
+
+        .form-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .label {
+            flex: 1;
+            padding-right: 20px;
+        }
+
+        .input-box {
+            flex: 1;
+            display: block;
+        }
+
+        .val-text {
+            color: #2d3748;
+            font-weight: 500;
+        }
+    </style>
+    <div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+    <div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+    <main id="main" class="main">
+        <div class="pagetitle">
+            <h1>Quarterly Progress Report View</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item">Reports</li>
+                    <li class="breadcrumb-item"><a th:href="@{/report/admin/quarterly-reports}">Quarterly Reports</a></li>
+                    <li class="breadcrumb-item active">View Report</li>
+                </ol>
+            </nav>
+        </div>
+        <section class="section">
+            <div class="container">
+                <div class="header-main-title">
+                    केंद्र सरकार के मंत्रालयों/विभागों/सम्बद्ध एवं अधीनस्थ कार्यालयों आदि में राजभाषा हिंदी के
+                    प्रगामी प्रयोग से संबंधित तिमाही प्रगति रिपोर्ट<br>
+                    <span style="font-size: 0.8em; font-weight: normal; margin-top: 5px; display: block;">Quarterly
+                        Progress Report on progressive use of Official Language Hindi in
+                        Ministries/Departments/Attached and Subordinate Offices etc. of Central Government</span>
+                </div>
+
+                <div style="text-align: right; font-weight: bold; margin-bottom: 20px;">
+                    Quarter ended by <span class="val-box" style="width: 150px; display: inline-block; text-align: center;" th:text="${report.quarterEndDate}"></span> को समाप्त तिमाही
+                </div>
+
+                <div class="section-title" style="text-align: center;">
+                    भाग-I (प्रत्येक तिमाही की समाप्ति पर भरा जाए)<br>
+                    Part-I (To be filled at the end of each quarter)
+                </div>
+
+                <div class="header-info-box">
+                    <div style="display: flex; margin-bottom: 12px; align-items: flex-start; border-bottom: 1px solid #edf2f7; padding-bottom: 8px;">
+                        <strong style="flex: 1; padding-right: 20px;">कार्यालय का नाम और पूरा पता:<br>Name and full address of the Office:</strong>
+                        <div style="flex: 1;" class="val-text" th:text="${report.officeNameAndAddressHindi}"></div>
+                    </div>
+                    <div style="display: flex; margin-bottom: 12px; align-items: flex-start; border-bottom: 1px solid #edf2f7; padding-bottom: 8px;">
+                        <strong style="flex: 1; padding-right: 20px;">Name and full address of the Office:</strong>
+                        <div style="flex: 1;" class="val-text" th:text="${report.officeNameAndAddressEnglish}"></div>
+                    </div>
+                    <div style="display: flex; margin-bottom: 12px; align-items: center; border-bottom: 1px solid #edf2f7; padding-bottom: 8px;">
+                        <strong style="flex: 1; padding-right: 20px;">संबंधित राजभाषा अधिकारी का फोन नं.:<br>एस.टी.डी. कोड -</strong>
+                        <div style="flex: 1;" class="val-text" th:text="${report.rajbhashaOfficerPhoneNumber}"></div>
+                    </div>
+                    <div style="display: flex; margin-bottom: 12px; align-items: center; border-bottom: 1px solid #edf2f7; padding-bottom: 8px;">
+                        <strong style="flex: 1; padding-right: 20px;">ई-मेल- (Email):</strong>
+                        <div style="flex: 1;" class="val-text" th:text="${report.rajbhashaOfficerEmail}"></div>
+                    </div>
+                    <div style="display: flex; margin-bottom: 12px; align-items: center;">
+                        <strong style="flex: 1; padding-right: 20px;">क्षेत्र (क, ख, या ग) / Region (A, B, or C):</strong>
+                        <div style="flex: 1;" class="val-text" th:text="${report.region}"></div>
+                    </div>
+                </div>
+
+                <h3>1. माननीय मंत्री जी को भेजी गईं फ़ाइलों का ब्योरा / Details of files sent to Hon'ble Minister
+                </h3>
+                <table>
+                    <tr>
+                        <td width="5%">I.</td>
+                        <td>तिमाही के दौरान संबंधित माननीय मंत्री जी को कितनी फ़ाइलें भेजी गईं<br>
+                            How many files were sent to the concerned Hon'ble Minister during the quarter
+                        </td>
+                        <td width="20%"><span class="val-box" th:text="${report.filesSentToMinister}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>II.</td>
+                        <td>इसमें से कितनी फाइलें हिंदी में भेजी गईं<br>
+                            Out of this, how many files were sent in Hindi
+                        </td>
+                        <td><span class="val-box" th:text="${report.filesSentToMinisterHindi}"></span></td>
+                    </tr>
+                </table>
+
+                <h3>2. सचिव/समकक्ष स्तर पर बैठकों/फाइलों का ब्योरा / Details of meetings/files at
+                    Secretary/Equivalent level</h3>
+                <table>
+                    <tr>
+                        <td width="5%">I.</td>
+                        <td>सचिव/समकक्ष स्तर पर कितनी बैठकें आयोजित की गईं<br>
+                            How many meetings were held at Secretary/Equivalent level</td>
+                        <td width="20%"><span class="val-box" th:text="${report.highLevelAdminMeetingHeld}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>II.</td>
+                        <td>इनमें से कितनी बैठकों की कार्यवाही हिंदी में की गई/कार्यवृत्त हिंदी में जारी किए गए<br>
+                            Out of these, how many meetings were conducted in Hindi/Minutes were issued in Hindi
+                        </td>
+                        <td><span class="val-box" th:text="${report.highLevelAdminMeetingHeldInHindi}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>III.</td>
+                        <td>सचिव/समकक्ष स्तर पर कितनी फ़ाइलें/दस्तावेज़ भेजे गए<br>
+                            How many files/papers were sent at Secretary/Equivalent level</td>
+                        <td><span class="val-box" th:text="${report.secretaryPapersIssued}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>IV.</td>
+                        <td>इनमें से कितनी फाइलें/दस्तावेजों पर हिंदी में कार्य किया गया/टिप्पणी/मसौदा हिंदी में लिखा गया<br>
+                            Out of these, how many files/papers were worked in Hindi/Noting/Draft wrote in Hindi
+                        </td>
+                        <td><span class="val-box" th:text="${report.secretaryPapersIssuedHindi}"></span></td>
+                    </tr>
+                </table>
+
+                <h3>3. राजभाषा अधिनियम, 1963 की धारा 3(3) के अंतर्गत जारी दस्तावेज / Documents issued under Section 3(3)</h3>
+                <table>
+                    <tr>
+                        <td width="10%">(क/a)</td>
+                        <td>जारी दस्तावेज की कुल संख्या<br>
+                            Total number of documents issued</td>
+                        <td width="20%"><span class="val-box" th:text="${report.issuedTotalDoc}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>(ख/b)</td>
+                        <td>द्विभाषी रूप में जारी किए गए दस्तावेज की संख्या<br>
+                            Number of documents issued in bilingual form</td>
+                        <td><span class="val-box" th:text="${report.issuedBilingualDoc}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>(ग/c)</td>
+                        <td>केवल अंग्रेजी में जारी किए गए दस्तावेज<br>
+                            Documents issued in English only</td>
+                        <td><span class="val-box" th:text="${report.issuedEnglishOnlyDoc}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>(घ/d)</td>
+                        <td>केवल हिंदी में जारी किए गए दस्तावेज<br>
+                            Documents issued in Hindi only</td>
+                        <td><span class="val-box" th:text="${report.issuedHindiOnlyDoc}"></span></td>
+                    </tr>
+                </table>
+
+                <h3>4. हिंदी में प्राप्त पत्र (राजभाषा नियम-5) / Letters received in Hindi (Rule-5)</h3>
+                <table>
+                    <tr>
+                        <td width="10%">(क/a)</td>
+                        <td>हिंदी में प्राप्त पत्रों की कुल संख्या<br>
+                            Total number of letters received in Hindi</td>
+                        <td width="20%"><span class="val-box" th:text="${report.hindiLetterReceived}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>(ख/b)</td>
+                        <td>इनमें से कितनों के उत्तर हिंदी में दिए गए<br>
+                            How many of these were replied in Hindi</td>
+                        <td><span class="val-box" th:text="${report.hindiLetterRepliedInHindi}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>(ग/c)</td>
+                        <td>इनमें से कितनों के उत्तर अंग्रेजी में दिए गए<br>
+                            How many of these were replied in English</td>
+                        <td><span class="val-box" th:text="${report.hindiLetterRepliedInEnglish}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>(घ/d)</td>
+                        <td>इनमें से कितनों के उत्तर दिए जाने अपेक्षित नहीं थे<br>
+                            How many of these were not required to be replied</td>
+                        <td><span class="val-box" th:text="${report.hindiLetterReplyWasNotRequired}"></span></td>
+                    </tr>
+                </table>
+
+                <h3>5. अंग्रेजी में प्राप्त पत्रों के उत्तर (Region A & B) / Status of Letters (English to Hindi)</h3>
+                <table>
+                    <tr class="sub-header">
+                        <td colspan="2">क क्षेत्र से / From Region A</td>
+                        <td colspan="2">ख क्षेत्र से / From Region B</td>
+                    </tr>
+                    <tr>
+                        <td>अंग्रेजी में प्राप्त पत्रों की संख्या</td>
+                        <td><span class="val-box" th:text="${report.englishLetterReceivedFromRegionA}"></span></td>
+                        <td>अंग्रेजी में प्राप्त पत्रों की संख्या</td>
+                        <td><span class="val-box" th:text="${report.englishLetterReceivedFromRegionB}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>उत्तर हिंदी में दिए गए</td>
+                        <td><span class="val-box" th:text="${report.englishLetterRepliedInHindiForRegionA}"></span></td>
+                        <td>उत्तर हिंदी में दिए गए</td>
+                        <td><span class="val-box" th:text="${report.englishLetterRepliedInHindiForRegionB}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>उत्तर अंग्रेजी में दिए गए</td>
+                        <td><span class="val-box" th:text="${report.englishLetterRepliedInEnglishForRegionA}"></span></td>
+                        <td>उत्तर अंग्रेजी में दिए गए</td>
+                        <td><span class="val-box" th:text="${report.englishLetterRepliedInEnglishForRegionB}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>उत्तर अपेक्षित नहीं थे</td>
+                        <td><span class="val-box" th:text="${report.englishLetterReplyWasNotRequiredForRegionA}"></span></td>
+                        <td>उत्तर अपेक्षित नहीं थे</td>
+                        <td><span class="val-box" th:text="${report.englishLetterReplyWasNotRequiredForRegionB}"></span></td>
+                    </tr>
+                </table>
+
+                <h3>6. मूल रूप से भेजे गये पत्रों/पत्राचार का ब्योरा / Details of correspondence originally sent</h3>
+                <table>
+                    <tr class="sub-header">
+                        <td colspan="2">‘क’ क्षेत्र / ‘A’ Region</td>
+                        <td colspan="2">‘ख’ क्षेत्र / ‘B’ Region</td>
+                        <td colspan="2">‘ग’ क्षेत्र / ‘C’ Region</td>
+                    </tr>
+                    <tr>
+                        <td>हिंदी/द्विभाषी में</td>
+                        <td><span class="val-box" th:text="${report.correspondenceInHindiForRegionA}"></span></td>
+                        <td>हिंदी/द्विभाषी में</td>
+                        <td><span class="val-box" th:text="${report.correspondenceInHindiForRegionB}"></span></td>
+                        <td>हिंदी/द्विभाषी में</td>
+                        <td><span class="val-box" th:text="${report.correspondenceInHindiForRegionC}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>केवल अंग्रेजी में</td>
+                        <td><span class="val-box" th:text="${report.correspondenceInEnglishForRegionA}"></span></td>
+                        <td>केवल अंग्रेजी में</td>
+                        <td><span class="val-box" th:text="${report.correspondenceInEnglishForRegionB}"></span></td>
+                        <td>केवल अंग्रेजी में</td>
+                        <td><span class="val-box" th:text="${report.correspondenceInEnglishForRegionC}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>कुल संख्या</td>
+                        <td><span class="val-box" th:text="${report.correspondenceTotalForRegionA}"></span></td>
+                        <td>कुल संख्या</td>
+                        <td><span class="val-box" th:text="${report.correspondenceTotalForRegionB}"></span></td>
+                        <td>कुल संख्या</td>
+                        <td><span class="val-box" th:text="${report.correspondenceTotalForRegionC}"></span></td>
+                    </tr>
+                </table>
+
+                <h3>7. फाइलों/आवतियों/ई-ऑफिस पर टिप्पण लेखन / Details of noting in files/receipts/E-office</h3>
+                <table>
+                    <tr>
+                        <td width="10%">(क/a)</td>
+                        <td>हिंदी में लिखी गई टिप्पणियों के पृष्ठों की संख्या</td>
+                        <td width="20%"><span class="val-box" th:text="${report.hindiNoting}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>(ख/b)</td>
+                        <td>अंग्रेजी में लिखी गई टिप्पणियों के पृष्ठों की संख्या</td>
+                        <td><span class="val-box" th:text="${report.englishNoting}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>(ग/c)</td>
+                        <td>टिप्पणियों के पृष्ठों की कुल संख्या</td>
+                        <td><span class="val-box" th:text="${report.totalNoting}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>(घ/d)</td>
+                        <td>हिंदी में लिखी गई टिप्पणियों का प्रतिशत</td>
+                        <td><span class="val-box" th:text="${report.percentHindiNoting}"></span></td>
+                    </tr>
+                </table>
+
+                <h3>8. हिंदी कार्यशालाएं / Hindi Workshops</h3>
+                <table>
+                    <tr>
+                        <td width="70%">तिमाही के दौरान आयोजित कार्यशालाओं की संख्या</td>
+                        <td width="30%"><span class="val-box" th:text="${report.workshopsHeld}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>प्रशिक्षित अधिकारियों की संख्या</td>
+                        <td><span class="val-box" th:text="${report.officersTrained}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>प्रशिक्षित कर्मचारियों की संख्या</td>
+                        <td><span class="val-box" th:text="${report.employeesTrained}"></span></td>
+                    </tr>
+                </table>
+
+                <h3>9. राजभाषा कार्यान्वयन समिति की बैठक / OLIC Meeting</h3>
+                <table>
+                    <tr>
+                        <td width="10%">(क/a)</td>
+                        <td>बैठक की तिथि / Date of meeting</td>
+                        <td width="20%"><span class="val-box" th:text="${#temporals.format(report.olicMeetingDate, 'dd-MM-yyyy')}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>(ख/b)</td>
+                        <td>अधीनस्थ कार्यालयों में समितियों की संख्या</td>
+                        <td><span class="val-box" th:text="${report.olicSubCommittees}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>(ग/c)</td>
+                        <td>अधीनस्थ कार्यालयों में आयोजित बैठकों की संख्या</td>
+                        <td><span class="val-box" th:text="${report.olicSubMeetings}"></span></td>
+                    </tr>
+                </table>
+
+                <h3>10. हिंदी सलाहकार समिति की बैठक / Hindi Advisory Committee Meeting</h3>
+                <table>
+                    <tr>
+                        <td width="70%">बैठक के आयोजन की तिथि / Date of meeting</td>
+                        <td width="30%"><span class="val-box" th:text="${#temporals.format(report.hacMeetingDate, 'dd-MM-yyyy')}"></span></td>
+						<!--<td width="30%"><span class="val-box" th:text="${report.hacMeetingDate}"></span></td>-->
+                    </tr>
+                </table>
+
+                <h3>11. उल्लेखनीय कार्य / Notable achievements</h3>
+                <table>
+                    <tr>
+                        <td width="30%">नवोन्मेषी कार्य / Innovative works</td>
+                        <td width="70%"><span class="val-box" style="white-space: pre-wrap;" th:text="${report.innovativeWorks}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>विशिष्ट आयोजन / Special events</td>
+                        <td><span class="val-box" style="white-space: pre-wrap;" th:text="${report.specialEvents}"></span></td>
+                    </tr>
+                    <tr>
+                        <td>अन्य आयोजन / Other events</td>
+                        <td><span class="val-box" style="white-space: pre-wrap;" th:text="${report.otherEvents}"></span></td>
+                    </tr>
+                </table>
+
+                <h3>12. प्रमाण-पत्र / Certificate</h3>
+                <table>
+                    <tr>
+                        <td width="50%">समिति के अध्यक्ष का नाम / Chairman's Name</td>
+                        <td width="50%"><strong
+                                th:text="${report.chairmanNameHindi + ' / ' + report.chairmanNameEnglish}"></strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>पदनाम / Designation</td>
+                        <td
+                            th:text="${report.chairmanDesignationHindi + ' / ' + report.chairmanDesignationEnglish}">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>फोन नंबर / Phone No.</td>
+                        <td th:text="${report.chairmanPhoneNumber}"></td>
+                    </tr>
+                    <tr>
+                        <td>फैक्स नंबर / Fax No.</td>
+                        <td th:text="${report.chairmanFaxNumber}"></td>
+                    </tr>
+                    <tr>
+                        <td>ई-मेल / E-mail</td>
+                        <td th:text="${report.chairmanEmail}"></td>
+                    </tr>
+                </table>
+
+                <div style="text-align: center; margin: 40px 0;">
+                    <button type="button" class="btn btn-print" onclick="window.print()">रिपोर्ट प्रिंट करें / Print Report</button>
+                    <a th:href="@{/report/admin/quaterly-reports}" class="btn" style="background: #718096; text-decoration: none;">वापस सूची पर जाएं / Back to List</a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

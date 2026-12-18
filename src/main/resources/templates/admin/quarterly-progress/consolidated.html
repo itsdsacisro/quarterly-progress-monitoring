@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{header :: headerFragment(title='Consolidated QPR')}">
+</head>
+
+<body>
+    <style>
+        /* ── Scroll wrapper ── */
+        .tbl-scroll {
+            overflow-x: auto;
+            width: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ── Table base ── */
+        #consolidatedTable {
+            font-size: 0.77rem;
+            white-space: nowrap;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        #consolidatedTable th,
+        #consolidatedTable td {
+            padding: 5px 9px;
+            text-align: center;
+            vertical-align: middle;
+            border: 1px solid #dee2e6;
+        }
+
+        /* ── Sticky first two columns ── */
+        #consolidatedTable th:nth-child(1),
+        #consolidatedTable td:nth-child(1) {
+            position: sticky;
+            left: 0;
+            z-index: 3;
+        }
+
+        #consolidatedTable th:nth-child(2),
+        #consolidatedTable td:nth-child(2) {
+            position: sticky;
+            left: 36px;
+            z-index: 3;
+            box-shadow: 3px 0 5px -2px rgba(0, 0, 0, .18);
+        }
+
+        /* ── Striped rows ── */
+        #consolidatedTable tbody tr:nth-of-type(odd) td {
+            background-color: #fff;
+        }
+
+        #consolidatedTable tbody tr:nth-of-type(even) td {
+            background-color: #f8f9fa;
+        }
+
+        /* sticky cells pick up the row stripe */
+        #consolidatedTable tbody tr:nth-of-type(odd) td:nth-child(1),
+        #consolidatedTable tbody tr:nth-of-type(odd) td:nth-child(2) {
+            background-color: #fff;
+        }
+
+        #consolidatedTable tbody tr:nth-of-type(even) td:nth-child(1),
+        #consolidatedTable tbody tr:nth-of-type(even) td:nth-child(2) {
+            background-color: #f8f9fa;
+        }
+
+        /* ── Group header colours ── */
+        .th-group-0 {
+            background: #1d3557;
+            color: #fff;
+        }
+
+        .th-group-1 {
+            background: #457b9d;
+            color: #fff;
+        }
+
+        .th-group-2 {
+            background: #2a9d8f;
+            color: #fff;
+        }
+
+        .th-group-3 {
+            background: #e76f51;
+            color: #fff;
+        }
+
+        .th-group-4 {
+            background: #264653;
+            color: #fff;
+        }
+
+        .th-group-5 {
+            background: #8338ec;
+            color: #fff;
+        }
+
+        .th-group-6 {
+            background: #023e8a;
+            color: #fff;
+        }
+
+        .th-group-7 {
+            background: #e9c46a;
+            color: #000;
+        }
+
+        .th-group-8 {
+            background: #f4a261;
+            color: #000;
+        }
+
+        /* sticky header cells: only ROW 1 gets the dark group colour */
+        #consolidatedTable thead tr:first-child th:nth-child(1),
+        #consolidatedTable thead tr:first-child th:nth-child(2) {
+            background: #1d3557;
+        }
+
+        /* ── Sub-header rows ── */
+        .th-sub {
+            background: #eef4fb;
+            font-weight: 600;
+            font-size: 0.70rem;
+        }
+
+        /* ── Footer / totals row ── */
+        #consolidatedTable tfoot td {
+            background: #fff3cd !important;
+            font-weight: 700;
+            color: #343a40;
+            border-top: 3px solid #fd7e14;
+        }
+
+        /* ── Status badge ── */
+        .badge-status {
+            font-size: 0.67rem;
+        }
+
+        /* ── Hover ── */
+        #consolidatedTable tbody tr:hover td {
+            filter: brightness(0.96);
+        }
+
+        /* ── Print ── */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            #consolidatedTable {
+                font-size: 0.58rem;
+            }
+
+            #consolidatedTable th,
+            #consolidatedTable td {
+                padding: 2px 4px;
+            }
+        }
+    </style>
+
+    <div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+    <div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+    <main id="main" class="main">
+
+        <div class="pagetitle">
+            <h1>Consolidated QPR Parameters</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/admin/quarterly-progress/list}">Home</a></li>
+                    <li class="breadcrumb-item active">Consolidated Report</li>
+                </ol>
+            </nav>
+        </div>
+
+        <section class="section">
+
+            <!-- Alerts -->
+            <div class="mb-3">
+                <div th:if="${alertDanger}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <span th:text="${alertDanger}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+
+            <!-- Summary bar -->
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3 no-print">
+                <div class="card px-4 py-2 mb-0 border-0 shadow-sm bg-primary text-white rounded-3">
+                    <div class="small">Quarter</div>
+                    <div class="fw-bold fs-6" id="quarterLabelBadge" th:text="${quarterLabel}">—</div>
+                </div>
+                <div class="card px-4 py-2 mb-0 border-0 shadow-sm bg-success text-white rounded-3">
+                    <div class="small">Divisions Reported</div>
+                    <div class="fw-bold fs-6" th:text="${reportCount}">0</div>
+                </div>
+                <!-- Filter -->
+                <div class="input-group no-print" style="max-width:280px;">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="tableFilter" class="form-control form-control-sm"
+                        placeholder="Filter by division…" oninput="filterRows(this.value)" />
+                </div>
+                <div class="ms-auto d-flex gap-2">
+                    <button class="btn btn-outline-secondary btn-sm no-print" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i>Print
+                    </button>
+                    <button class="btn btn-outline-success btn-sm no-print" id="exportBtn">
+                        <i class="bi bi-file-earmark-excel me-1"></i>Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty state -->
+            <div th:if="${#lists.isEmpty(reports)}" class="text-center py-5 text-muted">
+                <i class="bi bi-inbox display-3 d-block mb-3"></i>
+                <h5>No reports found for <span th:text="${quarterLabel}">this quarter</span>.</h5>
+                <p class="small">Reports for the previous quarter will appear here once submitted.</p>
+            </div>
+
+            <!-- ═══════════ TABLE ═══════════ -->
+            <div th:if="${!#lists.isEmpty(reports)}" class="card shadow-sm">
+                <div class="card-body p-0">
+                    <div class="tbl-scroll">
+                        <table id="consolidatedTable">
+
+                            <!-- ─── THEAD ─── -->
+                            <thead>
+                                <!-- Row 1: group headers -->
+                                <tr>
+                                    <th rowspan="3" class="th-group-0">#</th>
+                                    <th rowspan="3" class="th-group-0" style="min-width:170px; text-align:left;">
+                                        Division / EGD</th>
+                                    <th colspan="3" class="th-group-1">Documents Issued (Sec 3.3)</th>
+                                    <th colspan="4" class="th-group-2">Hindi Letters Received</th>
+                                    <th colspan="4" class="th-group-3">English Letters Received</th>
+                                    <th colspan="5" class="th-group-4">Central Corresp. – Reg A</th>
+                                    <th colspan="5" class="th-group-4">Central Corresp. – Reg B</th>
+                                    <th colspan="5" class="th-group-4">Central Corresp. – Reg C</th>
+                                    <th colspan="10" class="th-group-5">State Correspondence</th>
+                                    <th colspan="4" class="th-group-6">Notings Written</th>
+                                    <th colspan="10" class="th-group-7">Advertisement Expenditure (₹)</th>
+                                    <th colspan="2" class="th-group-8">High-Level Meeting</th>
+                                    <th rowspan="3" class="th-group-0">Status</th>
+                                </tr>
+                                <!-- Row 2: sub-group headers -->
+                                <tr>
+                                    <th class="th-sub" rowspan="2">English</th>
+                                    <th class="th-sub" rowspan="2">Hindi</th>
+                                    <th class="th-sub" rowspan="2">Total</th>
+
+                                    <th class="th-sub" rowspan="2">Received</th>
+                                    <th class="th-sub" rowspan="2">Replied Hindi</th>
+                                    <th class="th-sub" rowspan="2">Replied English</th>
+                                    <th class="th-sub" rowspan="2">Reply Not Reqd.</th>
+
+                                    <th class="th-sub" colspan="2">Received</th>
+                                    <th class="th-sub" colspan="2">Replied in Hindi</th>
+
+                                    <!-- Central A -->
+                                    <th class="th-sub" rowspan="2">Hindi</th>
+                                    <th class="th-sub" rowspan="2">English</th>
+                                    <th class="th-sub" rowspan="2">Total</th>
+                                    <th class="th-sub" rowspan="2">% Hindi</th>
+                                    <th class="th-sub" rowspan="2">Target %</th>
+                                    <!-- Central B -->
+                                    <th class="th-sub" rowspan="2">Hindi</th>
+                                    <th class="th-sub" rowspan="2">English</th>
+                                    <th class="th-sub" rowspan="2">Total</th>
+                                    <th class="th-sub" rowspan="2">% Hindi</th>
+                                    <th class="th-sub" rowspan="2">Target %</th>
+                                    <!-- Central C -->
+                                    <th class="th-sub" rowspan="2">Hindi</th>
+                                    <th class="th-sub" rowspan="2">English</th>
+                                    <th class="th-sub" rowspan="2">Total</th>
+                                    <th class="th-sub" rowspan="2">% Hindi</th>
+                                    <th class="th-sub" rowspan="2">Target %</th>
+
+                                    <!-- State -->
+                                    <th class="th-sub" colspan="2">Hindi</th>
+                                    <th class="th-sub" colspan="2">English</th>
+                                    <th class="th-sub" colspan="2">Total</th>
+                                    <th class="th-sub" rowspan="2">% Reg A</th>
+                                    <th class="th-sub" rowspan="2">Target Reg A</th>
+                                    <th class="th-sub" rowspan="2">% Reg B</th>
+                                    <th class="th-sub" rowspan="2">Target Reg B</th>
+
+                                    <!-- Notings -->
+                                    <th class="th-sub" rowspan="2">Hindi</th>
+                                    <th class="th-sub" rowspan="2">English</th>
+                                    <th class="th-sub" rowspan="2">Total</th>
+                                    <th class="th-sub" rowspan="2">% Hindi</th>
+
+                                    <th class="th-sub" colspan="3">Hindi Newspaper</th>
+                                    <th class="th-sub" colspan="3">English Newspaper</th>
+                                    <th class="th-sub" colspan="3">Other Newspaper</th>
+                                    <th class="th-sub" rowspan="2">Grand Total</th>
+
+                                    <th class="th-sub" rowspan="2">Held</th>
+                                    <th class="th-sub" rowspan="2">In Hindi</th>
+                                </tr>
+                                <!-- Row 3: region labels -->
+                                <tr>
+                                    <th class="th-sub">Reg A</th>
+                                    <th class="th-sub">Reg B</th>
+                                    <th class="th-sub">Reg A</th>
+                                    <th class="th-sub">Reg B</th>
+
+                                    <th class="th-sub">Reg A</th>
+                                    <th class="th-sub">Reg B</th>
+                                    <th class="th-sub">Reg A</th>
+                                    <th class="th-sub">Reg B</th>
+                                    <th class="th-sub">Reg A</th>
+                                    <th class="th-sub">Reg B</th>
+
+                                    <th class="th-sub">A</th>
+                                    <th class="th-sub">B</th>
+                                    <th class="th-sub">C</th>
+                                    <th class="th-sub">A</th>
+                                    <th class="th-sub">B</th>
+                                    <th class="th-sub">C</th>
+                                    <th class="th-sub">A</th>
+                                    <th class="th-sub">B</th>
+                                    <th class="th-sub">C</th>
+                                </tr>
+                            </thead>
+
+                            <!-- ─── TBODY ─── -->
+                            <tbody>
+                                <tr th:each="r, iter : ${reports}">
+                                    <td th:text="${iter.count}"></td>
+                                    <td style="text-align:left; font-weight:600;"
+                                        th:text="${r.egd != null ? r.egd : r.division}"></td>
+                                    <!-- Documents -->
+                                    <td th:text="${r.issuedEnglishDoc}"></td>
+                                    <td th:text="${r.issuedHindiDoc}"></td>
+                                    <td th:text="${r.issuedTotalDoc}"></td>
+                                    <!-- Hindi Letters -->
+                                    <td th:text="${r.hindiLetterReceived}"></td>
+                                    <td th:text="${r.hindiLetterRepliedInHindi}"></td>
+                                    <td th:text="${r.hindiLetterRepliedInEnglish}"></td>
+                                    <td th:text="${r.hindiLetterReplyWasNotRequired}"></td>
+                                    <!-- English Letters -->
+                                    <td th:text="${r.englishLetterReceivedFromRegionA}"></td>
+                                    <td th:text="${r.englishLetterReceivedFromRegionB}"></td>
+                                    <td th:text="${r.englishLetterRepliedInHindiForRegionA}"></td>
+                                    <td th:text="${r.englishLetterRepliedInHindiForRegionB}"></td>
+                                    <!-- Central A -->
+                                    <td th:text="${r.centralCorrespondenceInHindiForRegionA}"></td>
+                                    <td th:text="${r.centralCorrespondenceInEnglishForRegionA}"></td>
+                                    <td th:text="${r.centralCorrespondenceTotalForRegionA}"></td>
+                                    <td th:text="${r.centralCorrespondenceInHindiPerCentForRegionA}"></td>
+                                    <td th:text="${r.centralCorrespondenceTargetForRegionA}"></td>
+                                    <!-- Central B -->
+                                    <td th:text="${r.centralCorrespondenceInHindiForRegionB}"></td>
+                                    <td th:text="${r.centralCorrespondenceInEnglishForRegionB}"></td>
+                                    <td th:text="${r.centralCorrespondenceTotalForRegionB}"></td>
+                                    <td th:text="${r.centralCorrespondenceInHindiPerCentForRegionB}"></td>
+                                    <td th:text="${r.centralCorrespondenceTargetForRegionB}"></td>
+                                    <!-- Central C -->
+                                    <td th:text="${r.centralCorrespondenceInHindiForRegionC}"></td>
+                                    <td th:text="${r.centralCorrespondenceInEnglishForRegionC}"></td>
+                                    <td th:text="${r.centralCorrespondenceTotalForRegionC}"></td>
+                                    <td th:text="${r.centralCorrespondenceInHindiPerCentForRegionC}"></td>
+                                    <td th:text="${r.centralCorrespondenceTargetForRegionC}"></td>
+                                    <!-- State -->
+                                    <td th:text="${r.stateCorrespondenceInHindiForRegionA}"></td>
+                                    <td th:text="${r.stateCorrespondenceInHindiForRegionB}"></td>
+                                    <td th:text="${r.stateCorrespondenceInEnglishForRegionA}"></td>
+                                    <td th:text="${r.stateCorrespondenceInEnglishForRegionB}"></td>
+                                    <td th:text="${r.stateCorrespondenceTotalForRegionA}"></td>
+                                    <td th:text="${r.stateCorrespondenceTotalForRegionB}"></td>
+                                    <td th:text="${r.stateCorrespondenceInHindiPerCentForRegionA}"></td>
+                                    <td th:text="${r.stateCorrespondenceInHindiTargetForRegionA}"></td>
+                                    <td th:text="${r.stateCorrespondenceInHindiPerCentForRegionB}"></td>
+                                    <td th:text="${r.stateCorrespondenceInHindiTargetForRegionB}"></td>
+                                    <!-- Notings -->
+                                    <td th:text="${r.hindiNoting}"></td>
+                                    <td th:text="${r.englishNoting}"></td>
+                                    <td th:text="${r.totalNoting}"></td>
+                                    <td th:text="${r.percentHindiNoting}"></td>
+                                    <!-- Expenditure -->
+                                    <td th:text="${r.expenditureInHindiNewsPaperInRegionA}"></td>
+                                    <td th:text="${r.expenditureInHindiNewsPaperInRegionB}"></td>
+                                    <td th:text="${r.expenditureInHindiNewsPaperInRegionC}"></td>
+                                    <td th:text="${r.expenditureInEnglishNewsPaperInRegionA}"></td>
+                                    <td th:text="${r.expenditureInEnglishNewsPaperInRegionB}"></td>
+                                    <td th:text="${r.expenditureInEnglishNewsPaperInRegionC}"></td>
+                                    <td th:text="${r.expenditureInOtherNewsPaperInRegionA}"></td>
+                                    <td th:text="${r.expenditureInOtherNewsPaperInRegionB}"></td>
+                                    <td th:text="${r.expenditureInOtherNewsPaperInRegionC}"></td>
+                                    <td th:text="${r.expenditureInNewsPaperTotal}"></td>
+                                    <!-- Meetings -->
+                                    <td th:text="${r.highLevelAdminMeetingHeld}"></td>
+                                    <td th:text="${r.highLevelAdminMeetingHeldInHindi}"></td>
+                                    <!-- Status -->
+                                    <td>
+                                        <span class="badge badge-status"
+                                            th:classappend="${r.status.name() == 'ACCEPTED'}       ? 'bg-success' :
+                                                            (${r.status.name() == 'APPROVED'}       ? 'bg-primary' :
+                                                            (${r.status.name() == 'PENDING_APPROVAL'} ? 'bg-warning text-dark' :
+                                                            (${r.status.name() == 'REFERBACK'}      ? 'bg-danger'  : 'bg-secondary')))"
+                                            th:text="${r.status}">
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                            <!-- ─── TFOOT — TOTALS ─── -->
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2" style="text-align:right; padding-right:10px;">TOTAL</td>
+                                    <td th:text="${totals['issuedEnglishDoc']}"></td>
+                                    <td th:text="${totals['issuedHindiDoc']}"></td>
+                                    <td th:text="${totals['issuedTotalDoc']}"></td>
+                                    <td th:text="${totals['hindiLetterReceived']}"></td>
+                                    <td th:text="${totals['hindiLetterRepliedInHindi']}"></td>
+                                    <td th:text="${totals['hindiLetterRepliedInEnglish']}"></td>
+                                    <td th:text="${totals['hindiLetterReplyWasNotRequired']}"></td>
+                                    <td th:text="${totals['engLetterRecvA']}"></td>
+                                    <td th:text="${totals['engLetterRecvB']}"></td>
+                                    <td th:text="${totals['engLetterRepliedHindiA']}"></td>
+                                    <td th:text="${totals['engLetterRepliedHindiB']}"></td>
+                                    <td th:text="${totals['centralHindiA']}"></td>
+                                    <td th:text="${totals['centralEngA']}"></td>
+                                    <td th:text="${totals['centralTotalA']}"></td>
+                                    <td th:text="${aggregates['centralPercentA']}"></td>
+                                    <td>—</td>
+                                    <td th:text="${totals['centralHindiB']}"></td>
+                                    <td th:text="${totals['centralEngB']}"></td>
+                                    <td th:text="${totals['centralTotalB']}"></td>
+                                    <td th:text="${aggregates['centralPercentB']}"></td>
+                                    <td>—</td>
+                                    <td th:text="${totals['centralHindiC']}"></td>
+                                    <td th:text="${totals['centralEngC']}"></td>
+                                    <td th:text="${totals['centralTotalC']}"></td>
+                                    <td th:text="${aggregates['centralPercentC']}"></td>
+                                    <td>—</td>
+                                    <td th:text="${totals['stateHindiA']}"></td>
+                                    <td th:text="${totals['stateHindiB']}"></td>
+                                    <td th:text="${totals['stateEngA']}"></td>
+                                    <td th:text="${totals['stateEngB']}"></td>
+                                    <td th:text="${totals['stateTotalA']}"></td>
+                                    <td th:text="${totals['stateTotalB']}"></td>
+                                    <td th:text="${aggregates['statePercentA']}"></td>
+                                    <td>—</td>
+                                    <td th:text="${aggregates['statePercentB']}"></td>
+                                    <td>—</td>
+                                    <td th:text="${totals['hindiNoting']}"></td>
+                                    <td th:text="${totals['engNoting']}"></td>
+                                    <td th:text="${totals['totalNoting']}"></td>
+                                    <td th:text="${aggregates['percentHindiNoting']}"></td>
+                                    <td th:text="${totals['expHindiA']}"></td>
+                                    <td th:text="${totals['expHindiB']}"></td>
+                                    <td th:text="${totals['expHindiC']}"></td>
+                                    <td th:text="${totals['expEngA']}"></td>
+                                    <td th:text="${totals['expEngB']}"></td>
+                                    <td th:text="${totals['expEngC']}"></td>
+                                    <td th:text="${totals['expOtherA']}"></td>
+                                    <td th:text="${totals['expOtherB']}"></td>
+                                    <td th:text="${totals['expOtherC']}"></td>
+                                    <td th:text="${totals['expTotal']}"></td>
+                                    <td th:text="${totals['meetingHeld']}"></td>
+                                    <td th:text="${totals['meetingHeldHindi']}"></td>
+                                    <td>—</td>
+                                </tr>
+                            </tfoot>
+
+                        </table>
+                    </div><!-- /.tbl-scroll -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // ── Row filter ─────────────────────────────────────────────────────────
+        function filterRows(query) {
+            var q = query.toLowerCase();
+            document.querySelectorAll('#consolidatedTable tbody tr').forEach(function (row) {
+                // match against Division/EGD cell (column index 1)
+                var divisionText = row.cells[1] ? row.cells[1].textContent.toLowerCase() : '';
+                row.style.display = divisionText.includes(q) ? '' : 'none';
+            });
+        }
+
+        // ── CSV Export ─────────────────────────────────────────────────────────
+        document.getElementById('exportBtn')?.addEventListener('click', function () {
+            var table = document.getElementById('consolidatedTable');
+
+            // Flat header matching the exact column order of tbody <td> cells
+            var HEADERS = [
+                '#', 'Division / EGD',
+                // Documents Issued (Sec 3.3)
+                'Doc Issued - English', 'Doc Issued - Hindi', 'Doc Issued - Total',
+                // Hindi Letters Received
+                'Hindi Letter Received',
+                'Hindi Letter Replied Hindi', 'Hindi Letter Replied English',
+                'Hindi Letter Reply Not Reqd.',
+                // English Letters Received
+                'Eng Letter Recv Reg A', 'Eng Letter Recv Reg B',
+                'Eng Letter Replied Hindi Reg A', 'Eng Letter Replied Hindi Reg B',
+                // Central Correspondence A
+                'Central Hindi Reg A', 'Central English Reg A', 'Central Total Reg A',
+                'Central % Hindi Reg A', 'Central Target % Reg A',
+                // Central Correspondence B
+                'Central Hindi Reg B', 'Central English Reg B', 'Central Total Reg B',
+                'Central % Hindi Reg B', 'Central Target % Reg B',
+                // Central Correspondence C
+                'Central Hindi Reg C', 'Central English Reg C', 'Central Total Reg C',
+                'Central % Hindi Reg C', 'Central Target % Reg C',
+                // State Correspondence
+                'State Hindi Reg A', 'State Hindi Reg B',
+                'State English Reg A', 'State English Reg B',
+                'State Total Reg A', 'State Total Reg B',
+                'State % Hindi Reg A', 'State Target Reg A',
+                'State % Hindi Reg B', 'State Target Reg B',
+                // Notings
+                'Noting Hindi', 'Noting English', 'Noting Total', 'Noting % Hindi',
+                // Advertisement Expenditure
+                'Adv Exp Hindi Newspaper A', 'Adv Exp Hindi Newspaper B', 'Adv Exp Hindi Newspaper C',
+                'Adv Exp English Newspaper A', 'Adv Exp English Newspaper B', 'Adv Exp English Newspaper C',
+                'Adv Exp Other Newspaper A', 'Adv Exp Other Newspaper B', 'Adv Exp Other Newspaper C',
+                'Adv Exp Grand Total',
+                // High-Level Meeting
+                'Meeting Held', 'Meeting In Hindi',
+                // Status
+                'Status'
+            ];
+
+            function escCell(text) {
+                return '"' + (text || '').replace(/"/g, '""').replace(/[\r\n]+/g, ' ') + '"';
+            }
+
+            var csv = [];
+            // Row 0: header
+            csv.push(HEADERS.map(escCell).join(','));
+
+            // Data rows from tbody (skip hidden / filtered rows)
+            var rows = table.tBodies[0].rows;
+            for (var r = 0; r < rows.length; r++) {
+                if (rows[r].style.display === 'none') continue;
+                var cols = [];
+                for (var c = 0; c < rows[r].cells.length; c++) {
+                    cols.push(escCell(rows[r].cells[c].innerText.trim()));
+                }
+                csv.push(cols.join(','));
+            }
+
+            // Footer totals row
+            var footRow = table.tFoot.rows[0];
+            var footCols = [];
+            for (var c = 0; c < footRow.cells.length; c++) {
+                var cell = footRow.cells[c];
+                var colspan = cell.colSpan || 1;
+                footCols.push(escCell(cell.innerText.trim()));
+                for (var i = 1; i < colspan; i++) {
+                    footCols.push('""');
+                }
+            }
+            csv.push(footCols.join(','));
+
+            var blob = new Blob(['\uFEFF' + csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'QPR_Consolidated_' + (document.getElementById('quarterLabelBadge')?.innerText || '') + '.csv';
+            link.click();
+        });
+    </script>
+</body>
+
+</html>

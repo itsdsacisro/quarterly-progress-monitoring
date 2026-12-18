@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{header :: headerFragment(title='Annual Mulyankan Report')}">
+</head>
+
+<body>
+    <style>
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h2,
+        h3 {
+            text-align: center;
+            color: #2b6cb0;
+            margin-bottom: 10px;
+        }
+
+        .header-info {
+            margin-bottom: 30px;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            background: #f7fafc;
+        }
+
+        .section-title {
+            background: #ebf8ff;
+            color: #2c5282;
+            padding: 10px;
+            border-left: 5px solid #2b6cb0;
+            margin: 25px 0 15px 0;
+            font-weight: bold;
+        }
+
+        .form-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .label {
+            flex: 2;
+            padding-right: 20px;
+        }
+
+        .input-box {
+            flex: 1;
+        }
+
+        .val-box {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            background-color: #f7fafc;
+            color: #2d3748;
+            font-weight: 500;
+            min-height: 38px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .val-box.text-start {
+            text-align: left;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid #cbd5e0;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .footer {
+            margin-top: 40px;
+            border-top: 2px solid #2b6cb0;
+            padding-top: 20px;
+        }
+
+        .note {
+            font-size: 0.85em;
+            color: #718096;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        .submit-area {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            background: #2b6cb0;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .pagetitle {
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #2c5282;
+        }
+
+        .btn-print {
+            background: #4a5568;
+            margin-right: 10px;
+        }
+
+        .btn-print:hover {
+            background: #2d3748;
+        }
+
+        @media print {
+            .btn,
+            .btn-print,
+            .pagetitle,
+            .header,
+            .sidebar,
+            .top-bar-fragment,
+            .side-bar-fragment,
+            nav,
+            .alert {
+                display: none !important;
+            }
+
+            .container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+
+            body {
+                background: white !important;
+            }
+
+            #main {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+    <div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+    <div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+    <main id="main" class="main">
+        <div class="pagetitle">
+            <h1>Annual Mulyankan Report View</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item">Reports</li>
+                    <li class="breadcrumb-item"><a th:href="@{/report/admin/annual-mulyankan-reports}">Annual Reports</a></li>
+                    <li class="breadcrumb-item active">View Report</li>
+                </ol>
+            </nav>
+        </div>
+        <section class="section">
+            <div class="container">
+                <h2>राजभाषा हिंदी के प्रयोग संबंधी वार्षिक मूल्यांकन रिपोर्ट-का संशोधित प्रोफार्मा</h2>
+                
+                <div class="header-info">
+                    <div class="form-group">
+                        <span class="label">मंत्रालय/विभाग का नाम एवं वर्ष (हिंदी) / Ministry/Dept Name (Hindi):</span>
+                        <span class="input-box">
+                            <span class="val-box" th:text="${report.ministryDepartmentNameHindi}"></span>
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label">मंत्रालय/विभाग का नाम एवं वर्ष (English) / Ministry/Dept Name (English):</span>
+                        <span class="input-box">
+                            <span class="val-box" th:text="${report.ministryDepartmentNameEnglish}"></span>
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label" style="flex: 1;">सम्बद्ध/अधीनस्थ कार्यालय का नाम (हिंदी) / Name of Office (Hindi):</span>
+                        <span class="input-box" style="flex: 1;">
+                            <span class="val-box text-start" th:text="${report.officeNameAndAddressHindi}"></span>
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label" style="flex: 1;">सम्बद्ध/अधीनस्थ कार्यालय का नाम (English) / Name of Office (English):</span>
+                        <span class="input-box" style="flex: 1;">
+                            <span class="val-box text-start" th:text="${report.officeNameAndAddressEnglish}"></span>
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label" style="flex: 1;">संबंधित राजभाषा अधिकारी का फोन नं. / Phone No.:</span>
+                        <span class="input-box" style="flex: 1;">
+                            <span class="val-box" th:text="${report.rajbhashaOfficerPhoneNumber}"></span>
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label">ई-मेल / Email:</span>
+                        <span class="input-box">
+                            <span class="val-box" th:text="${report.rajbhashaOfficerEmail}"></span>
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label">क्षेत्र (क, ख, या ग) / Region (A, B, or C):</span>
+                        <span class="input-box">
+                            <span class="val-box" th:text="${report.regionHindi}"></span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="section-title">1. राजभाषा अधिनियम की धारा 3(3) के अधीन जारी किए गए कागजात</div>
+                <div class="form-group">
+                    <span class="label">(क) जारी कागजात की कुल संख्या:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.issuedTotalDoc}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ख) इनमें से केवल अंग्रेजी में जारी किए गए कागजात:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.issuedEnglishOnlyDoc}"></span></span>
+                </div>
+
+                <div class="section-title">2. हिंदी में पत्राचार (राजभाषा नियम-5)</div>
+                <div class="form-group">
+                    <span class="label">(क) हिंदी में प्राप्त कुल पत्र:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.hindiLetterReceived}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ख) कितनों का उत्तर हिंदी में दिया गया:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.hindiLetterRepliedInHindi}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ग) कितनों का उत्तर अंग्रेजी में दिया गया:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.hindiLetterRepliedInEnglish}"></span></span>
+                </div>
+
+                <div class="section-title">3. मूल पत्राचार - पत्रादि (क, ख, ग तीनों क्षेत्रों को सम्मिलित करते हुए)</div>
+                <div class="form-group">
+                    <span class="label">(क) हिंदी में भेजे गए:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.correspondenceInHindi}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ख) अंग्रेजी में भेजे गए:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.correspondenceInEnglish}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ग) द्विभाषी रूप में भेजे गए:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.correspondenceInBilingual}"></span></span>
+                </div>
+
+                <div class="section-title">4. फाइलों पर हिंदी में कार्य</div>
+                <div class="form-group">
+                    <span class="label">(क) वर्ष के दौरान लिखी गई टिप्पणियों की कुल संख्या:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.totalNoting}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ख) हिंदी में लिखी गई टिप्पणियों की संख्या:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.hindiNoting}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ग) अंग्रेजी में लिखी गई टिप्पणियों की संख्या:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.englishNoting}"></span></span>
+                </div>
+
+                <div class="section-title">5. अधिकारियों/कर्मचारियों के राजभाषा हिंदी के ज्ञान की स्थिति</div>
+                <div class="form-group">
+                    <span class="label">(क) अधिकारियों/कर्मचारियों की कुल संख्या:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.staffTotal}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ख) उपर्युक्त (क) में से हिंदी का कार्यसाधक या उच्च स्तर का ज्ञान प्राप्त अधिकारियों/कर्मचारियों की संख्या:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.staffHindiKnowledge}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ग) उपर्युक्त (ख) में से हिंदी में प्रवीणता प्राप्त अधिकारियों/कर्मचारियों की सं.:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.staffHindiProficiency}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(घ) उपर्युक्त (क) में से कितने अधिकारी/कर्मचारी हिंदी में प्रशिक्षण पा रहे हैं:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.staffHindiTraining}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ङ) हिंदी के प्रशिक्षण के लिए शेष अधिकारियों/कर्मचारियों की संख्या:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.staffHindiRemaining}"></span></span>
+                </div>
+
+                <div class="section-title">6. टंकक/आशुलिपिक</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>टंकक</th>
+                            <th>आशुलिपिक</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align: left;">(क) कुल संख्या</td>
+                            <td><span class="val-box" th:text="${report.typistsTotal}"></span></td>
+                            <td><span class="val-box" th:text="${report.stenosTotal}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: left;">(ख) जो दोनों भाषाओं (हिंदी-अंग्रेजी) में टंकण/आशुलिपि करना जानते हैं</td>
+                            <td><span class="val-box" th:text="${report.typistsBothLanguage}"></span></td>
+                            <td><span class="val-box" th:text="${report.stenosBothLanguage}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: left;">(ग) जो अंग्रेजी टंकण/आशुलिपि का कार्य करना जानते हैं</td>
+                            <td><span class="val-box" th:text="${report.typistsEnglish}"></span></td>
+                            <td><span class="val-box" th:text="${report.stenosEnglish}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: left;">(घ) कार्यालय में कुल टंकण/आशुलिपि कार्य की तुलना में हिंदी टंकक/आशुलिपि कार्य की प्रतिशतता</td>
+                            <td><span class="val-box" th:text="${report.typistsHindiPercent}"></span></td>
+                            <td><span class="val-box" th:text="${report.stenosHindiPercent}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="section-title">7. कम्प्यूटर/लैपटॉप आदि से संबंधित विवरण तथा कम्प्यूटर प्रशिक्षण की स्थितिः</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>कुल संख्या</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align: left;">(क) कम्प्यूटर/लैपटॉप की कुल संख्या</td>
+                            <td><span class="val-box" th:text="${report.computersTotal}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: left;">(ख) हिंदी में काम करने की सुविधायुक्त</td>
+                            <td><span class="val-box" th:text="${report.computersHindi}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: left;">(ग) यूनिकोड समर्थित कम्प्यूटर/लैपटॉप की संख्या</td>
+                            <td><span class="val-box" th:text="${report.computersUnicode}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: left;">(घ) केवल अंग्रेजी में काम करने की सुविधायुक्त</td>
+                            <td><span class="val-box" th:text="${report.computersEnglish}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: left;">(ङ) कुल अधिकारियों और कर्मचारियों की संख्या</td>
+                            <td><span class="val-box" th:text="${report.compEmployeesTotal}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: left;">(च) कम्प्यूटर पर हिंदी में काम करने के लिए प्रशिक्षित अधिकारियों/कर्मचारियों की संख्या</td>
+                            <td><span class="val-box" th:text="${report.compEmployeesTrained}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="section-title">8. वेबसाइट की उपलब्धता</div>
+                <table>
+                    <tr>
+                        <td style="text-align: left; width: 40%;">
+                            (क) वेबसाइट आंशिक रूप से हिंदी में<br>
+                            (ख) वेबसाइट पूरी तरह से द्विभाषी रूप में<br>
+                            (ग) वेबसाइट केवल अंग्रेजी में
+                        </td>
+                        <td>
+                            <span class="val-box text-start" style="min-height: 80px; white-space: pre-wrap;" th:text="${report.websiteStatus}"></span>
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="section-title">9. अनुभागों की स्थिति</div>
+                <div class="form-group">
+                    <span class="label">कुल अनुभागों की संख्या:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.totalSections}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">हिंदी में कार्य हेतु विनिर्दिष्ट अनुभाग:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.hindiSections}"></span></span>
+                </div>
+
+                <div class="section-title">10. राजभाषा कोड/मैनुअल की उपलब्धता (सांविधिक कार्यालयीन/तकनीकी साहित्य)</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>क्र.</th>
+                            <th>श्रेणी</th>
+                            <th>कुल संख्या</th>
+                            <th>द्विभाषी</th>
+                            <th>केवल अंग्रेजी में</th>
+                            <th>केवल हिंदी में</th>
+                            <th>कारण (यदि हिंदी में नहीं)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td style="text-align: left;">अधिनियम/नियम</td>
+                            <td th:text="${report.actsTotal}"></td>
+                            <td th:text="${report.actsBilingual}"></td>
+                            <td th:text="${report.actsEnglish}"></td>
+                            <td th:text="${report.actsHindi}"></td>
+                            <td th:text="${report.actsReasonForNotInHindi}"></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td style="text-align: left;">कार्यालयीन कोड/मैनुअल</td>
+                            <td th:text="${report.manualsTotal}"></td>
+                            <td th:text="${report.manualsBilingual}"></td>
+                            <td th:text="${report.manualsEnglish}"></td>
+                            <td th:text="${report.manualsHindi}"></td>
+                            <td th:text="${report.manualsReasonForNotInHindi}"></td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td style="text-align: left;">मानक फार्म</td>
+                            <td th:text="${report.formsTotal}"></td>
+                            <td th:text="${report.formsBilingual}"></td>
+                            <td th:text="${report.formsEnglish}"></td>
+                            <td th:text="${report.formsHindi}"></td>
+                            <td th:text="${report.formsReasonForNotInHindi}"></td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td style="text-align: left;">तकनीकी साहित्य</td>
+                            <td th:text="${report.techLitTotal}"></td>
+                            <td th:text="${report.techLitBilingual}"></td>
+                            <td th:text="${report.techLitEnglish}"></td>
+                            <td th:text="${report.techLitHindi}"></td>
+                            <td th:text="${report.techLitReasonForNotInHindi}"></td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td style="text-align: left;">प्रशिक्षण साहित्य/सामग्री</td>
+                            <td th:text="${report.trainLitTotal}"></td>
+                            <td th:text="${report.trainLitBilingual}"></td>
+                            <td th:text="${report.trainLitEnglish}"></td>
+                            <td th:text="${report.trainLitHindi}"></td>
+                            <td th:text="${report.trainLitReasonForNotInHindi}"></td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td style="text-align: left;">अन्य प्रकाशन</td>
+                            <td th:text="${report.otherPubTotal}"></td>
+                            <td th:text="${report.otherPubBilingual}"></td>
+                            <td th:text="${report.otherPubEnglish}"></td>
+                            <td th:text="${report.otherPubHindi}"></td>
+                            <td th:text="${report.otherPubReasonForNotInHindi}"></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" style="font-weight: bold; text-align: right;">कुल योग</td>
+                            <td th:text="${(report.actsTotal ?: 0) + (report.manualsTotal ?: 0) + (report.formsTotal ?: 0) + (report.techLitTotal ?: 0) + (report.trainLitTotal ?: 0) + (report.otherPubTotal ?: 0)}"></td>
+                            <td th:text="${(report.actsBilingual ?: 0) + (report.manualsBilingual ?: 0) + (report.formsBilingual ?: 0) + (report.techLitBilingual ?: 0) + (report.trainLitBilingual ?: 0) + (report.otherPubBilingual ?: 0)}"></td>
+                            <td th:text="${(report.actsEnglish ?: 0) + (report.manualsEnglish ?: 0) + (report.formsEnglish ?: 0) + (report.techLitEnglish ?: 0) + (report.trainLitEnglish ?: 0) + (report.otherPubEnglish ?: 0)}"></td>
+                            <td th:text="${(report.actsHindi ?: 0) + (report.manualsHindi ?: 0) + (report.formsHindi ?: 0) + (report.techLitHindi ?: 0) + (report.trainLitHindi ?: 0) + (report.otherPubHindi ?: 0)}"></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="section-title">11. कार्यालय के काम में राजभाषा का प्रयोग सुनिश्चित करने के लिए प्रशासनिक प्रमुख की अध्यक्षता में प्रशासनिक स्तर पर गठित समिति/बैठकें </div>
+                <div class="form-group" style="border-bottom: none;">
+                    <span class="label">(क) समिति द्वारा वर्ष के दौरान कितनी बैठकें की गईं:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.highLevelAdminMeetingHeld}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ख) इनमें से कितनी बैठकों की कार्यवाही केवल हिंदी में की गई:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.highLevelAdminMeetingHeldInHindi}"></span></span>
+                </div>
+
+                <div class="section-title">12. मंत्रालय/विभाग आदि की राजभाषा कार्यान्वयन समिति की बैठकेः</div>
+                <div class="form-group">
+                    <span class="label">वर्ष के दौरान कितनी बैठकें आयोजित की गई:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.evalOlicMeetings}"></span></span>
+                </div>
+
+                <div class="section-title">13. वर्ष के दौरान राजभाषा नीति के कार्यान्वयन से संबंधित अन्य विशिष्ट उपलब्धियों/कार्यों का संक्षिप्त द्विभाषी विवरण</div>
+                <div class="form-group">
+                    <span class="label">संलग्न परिशिष्ट -1:</span>
+                    <span class="input-box">
+                        <span class="val-box text-start" style="min-height: 80px; white-space: pre-wrap;" th:text="${report.specificActivities}"></span>
+                    </span>
+                </div>
+
+                <div class="footer" style="margin-top: 60px;">
+                    <div class="form-group" style="align-items: flex-start;">
+                        <span class="label">मंत्रालय/विभाग/कार्यालय की राजभाषा कार्यान्वयन समिति के अध्यक्ष के हस्ताक्षर:</span>
+                        <div class="input-box" style="border-bottom: 2px dotted #cbd5e0; height: 50px; margin-bottom: 5px;"></div>
+                    </div>
+                    <div class="form-group">
+                        <span class="label">अध्यक्ष का नाम (हिंदी / English) Name:</span>
+                        <span class="input-box" style="display:flex; gap:8px;">
+                            <span class="val-box" th:text="${report.chairmanNameHindi}" style="flex:1;"></span>
+                            <span class="val-box" th:text="${report.chairmanNameEnglish}" style="flex:1;"></span>
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label">पदनाम (हिंदी / English) Designation:</span>
+                        <span class="input-box" style="display:flex; gap:8px;">
+                            <span class="val-box" th:text="${report.chairmanDesignationHindi}" style="flex:1;"></span>
+                            <span class="val-box" th:text="${report.chairmanDesignationEnglish}" style="flex:1;"></span>
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label">दूरभाष सं.:</span>
+                        <span class="input-box"><span class="val-box" th:text="${report.chairmanPhoneNumber}"></span></span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label">फैक्स सं.:</span>
+                        <span class="input-box"><span class="val-box" th:text="${report.chairmanFaxNumber}"></span></span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label">ई-मेल:</span>
+                        <span class="input-box"><span class="val-box" th:text="${report.chairmanEmail}"></span></span>
+                    </div>
+                    <p class="note" style="margin-top: 20px;">विशेष टिप्पणी – यह रिपोर्ट राजभाषा कार्यान्वयन समिति के अध्यक्ष से हस्ताक्षरित न होने की दशा में लौटा दी जाएगी । कोई भी कालम खाली न छोड़ा जाए और सूचना स्पष्ट रूप से दी जाए।</p>
+                </div>
+
+                <div class="submit-area no-print">
+                    <button type="button" class="btn btn-print" onclick="window.print()">रिपोर्ट प्रिंट करें / Print Report</button>
+                    <a th:href="@{/report/admin/annual-mulyankan-reports}" class="btn" style="background: #718096;">वापस सूची पर जाएं / Back to List</a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

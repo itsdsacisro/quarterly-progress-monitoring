@@ -1,0 +1,104 @@
+<aside id="sidebar" class="sidebar" th:fragment="sideBarFragment" xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+
+	<ul class="sidebar-nav" id="sidebar-nav">
+
+		<!-- Dashboard Link -->
+		<li class="nav-item"><a class="nav-link" th:href="@{/}"> <i class="bi bi-house-door"></i> <span>Dashboard</span>
+			</a></li>
+
+		<!-- Coordinator Section -->
+		<th:block sec:authorize="hasAnyAuthority('COORDINATOR')">
+			<li class="nav-heading">COORDINATOR</li>
+			<li><a class="nav-link" th:href="@{/coordinator/quarterly-progress/create}"> <i
+						class="bi bi-file-earmark-plus"></i><span>Add/Create Report</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/coordinator/quarterly-progress/list}"> <i
+						class="bi bi-file-earmark-text"></i><span>View Reports</span>
+				</a></li>
+		</th:block>
+
+		<!-- Head Section -->
+		<th:block sec:authorize="hasAnyAuthority('APPROVER')">
+			<li class="nav-heading">APPROVER</li>
+			<li><a class="nav-link" th:href="@{/approver/quarterly-progress/list(status='PENDING_APPROVAL')}">
+					<i class="bi bi-hourglass-split"></i><span>Pending Reports</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/approver/quarterly-progress/list}"> <i
+						class="bi bi-journal-text"></i><span>All Reports</span>
+				</a></li>
+
+			<li><a class="nav-link" th:href="@{/approver/quarterly-progress/change-coordinator}"> <i
+						class="bi bi-arrow-left-right"></i> <span>Change Coordinator</span>
+				</a></li>
+		</th:block>
+
+		<!-- Administrator Section -->
+		<th:block sec:authorize="hasAuthority('ADMIN')">
+			<li class="nav-heading">ADMINISTRATOR</li>
+			<li><a class="nav-link" th:href="@{/admin/quarterly-progress/list(status='APPROVED')}">
+					<i class="bi bi-clipboard2-check"></i><span>Pending to Accept</span>
+				</a></li>
+
+			<li><a class="nav-link" th:href="@{/admin/quarterly-progress/list}"> <i
+						class="bi bi-collection"></i><span>All Reports</span>
+				</a></li>
+
+			<li><a class="nav-link" th:href="@{/report/admin/organization-details}"> <i
+						class="bi bi-building"></i>
+					<span>Organization Details</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/admin/quarterly-progress/add-coordinator}"> <i
+						class="bi bi-person-lines-fill"></i>
+					<span>Add Coordinator</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/admin/quarterly-progress/list-coordinators}"> <i
+						class="bi bi-people"></i>
+					<span>List Coordinators</span>
+				</a></li>
+			<li class="nav-heading">REPORTS</li>
+			<li><a class="nav-link" th:href="@{/admin/quarterly-progress/consolidated}"> <i
+						class="bi bi-file-earmark-bar-graph"></i><span>Consolidated Report</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/report/admin/quaterly-reports}"> <i
+						class="bi bi-list-check"></i><span>Quarterly Reports</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/report/admin/tolic-reports}"> <i
+						class="bi bi-journal-bookmark"></i><span>TOLIC Reports</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/report/admin/annual-mulyankan-reports}"> <i
+						class="bi bi-card-checklist"></i><span>Annual Reports</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/report/admin/dava-reports}"> <i
+						class="bi bi-trophy-fill"></i><span>Dava Reports</span>
+				</a></li>
+		</th:block>
+
+		<th:block sec:authorize="hasAuthority('SUPERADMIN')">
+			<li class="nav-heading">SUPER ADMIN</li>
+
+			<li><a class="nav-link" th:href="@{/users/superadmin/add-user}"> <i class="bi bi-person-plus"></i>
+					<span>Add User</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/users/superadmin/list-users}"> <i class="bi bi-people"></i>
+					<span>List Users</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/users/superadmin/designation-authority}"> <i
+						class="bi bi-shield-lock"></i>
+					<span>Designation Authority</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/users/superadmin/authorities}"> <i
+						class="bi bi-key"></i>
+					<span>Authority Management</span>
+				</a></li>
+			<li><a class="nav-link" th:href="@{/users/superadmin/update-user-profile-from-cowwa}"> <i
+						class="bi bi-cloud-arrow-down"></i>
+					<span>Sync User Profiles</span>
+				</a></li>
+			<!-- <li class="nav-heading">SETTING</li>
+			<li><a class="nav-link" th:href="@{/admin/setting/update}">
+					<i class="bi bi-sliders"></i><span>Update</span>
+				</a></li> -->
+		</th:block>
+	</ul>
+</aside>

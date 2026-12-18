@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{header :: headerFragment(title='Create Quarterly Progress')}"></head>
+
+<body>
+	<div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+	<div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+
+	<main id="main" class="main">
+		<div class="row">
+			<div class="col-xl-3">
+				<div class="pagetitle d-flex align-items-center justify-content-between">
+					<div>
+						<h1>Dashboard</h1>
+						<nav>
+							<ol class="breadcrumb">
+								<li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+								<li class="breadcrumb-item active">Dashboard</li>
+							</ol>
+						</nav>
+					</div>
+				</div>
+			</div>
+			<div class="col-xl-9">
+				<div th:if="${alertDanger != null}" class="alert alert-danger alert-dismissible fade show" role="alert">
+					<p class="mb-0" th:text="${alertDanger}"></p>
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+				<div th:if="${alertSuccess != null}" class="alert alert-success alert-dismissible fade show"
+					role="alert">
+					<p class="mb-0" th:text="${alertSuccess}"></p>
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+			</div>
+		</div>
+
+		<section class="section">
+			<div class="row">
+				<div class="card">
+					<div class="card-body pt-4">
+						<div class="container my-4">
+							<h2 class="mb-4 text-center">Quarterly Progress Form</h2>
+
+							<form th:action="@{/coordinator/quarterly-progress/save}" th:object="${quarterlyProgress}"
+								method="post" enctype="multipart/form-data">
+								<input type="hidden" th:field="*{id}" />
+								<!-- Documents Card -->
+								<div class="card mb-3">
+									<div class="card-header bg-info text-white">कागज़ात/Documents</div>
+									<div class="card-body">
+										<div class="alert alert-info">तिमाही के दौरान राजभाषा
+											अधिनियम 1963 की धारा 3(3) के अंतर्गत जारी किए गए कागज़ात
+											Documents as specified under section 3(3) of Official
+											Language Act, 1963 issued in this quarter (जैसे- परिपत्र,
+											सामान्य आदेश, ज्ञापन, अधिसूचनाएं, करार, संविदा, निविदा
+											प्रपत्र, टेंडर नोटिस, प्रेस विज्ञापन, विज्ञापन e.g.
+											Circulars, General Orders, Memorandum, Notifications,
+											Agreements, Contracts, Tender Form, Tender Notices, Press
+											Release, Advertisements):</div>
+										<h5>तिमाही के दौरान जारी किए गए कागज़ात/Documents</h5>
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<td>अंग्रेजी / English</td>
+													<td>द्विभाषी/Bilingual</td>
+													<td>कुल / Total</td>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{issuedEnglishDoc}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{issuedBilingualDoc}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{issuedTotalDoc}" readonly>
+													</td>
+												</tr>
+												<tr id="justificationOnlyEnglishDocRow" style="display: none;">
+													<td colspan="3" class="text-center">
+														<div class="form-group row">
+															<label for="justificationOnlyEnglishDocField"
+																class="col-sm-2 col-form-label text-danger">Justification
+																for
+																English-only document</label>
+															<div class="col-sm-10">
+																<textarea class="form-control"
+																	th:field="*{justificationOnlyEnglishDoc}"
+																	placeholder="Justification for English-only document"></textarea>
+															</div>
+														</div>
+													</td>
+												</tr>
+												<tr>
+
+													<td colspan="3" class="text-danger">धारा 3(3) के
+														अंतर्गत सभी दस्तावेज अनिवार्य रूप से द्विभाषी में जारी
+														होने चाहिए। उल्लंघन की स्थिति में उक्त दस्तावेजों पर
+														हस्ताक्षर करने वाले अधिकारी को जवाबदेह माना जाएगा।</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+
+								<!-- Letters Card -->
+								<div class="card mb-3">
+									<div class="card-header bg-info text-white">पत्र/Letters</div>
+									<div class="card-body">
+										<div class="alert alert-info">हिंदी में प्राप्त पत्रों
+											की स्थिति (राजभाषा नियम-5) Position regarding letters
+											received in Hindi (Rules 5 of Official Language Rules) (सैक
+											कार्यालय का आंतरिक पत्राचार इसमें शामिल न किया जाए /
+											Correspondence within SAC should not be included)</div>
+										<h5>हिंदी में प्राप्त पत्रों की स्थिति (राजभाषा नियम-5)
+											Position regarding letters received in Hindi</h5>
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<td>हिंदी में प्राप्त कुल पत्र / Total Number of
+														letters received in Hindi</td>
+													<td>इनमें से कितनों के हिंदी/द्विभाषी में उत्तर दिए गए
+														Out of these how many replied in Hindi/ Bilingual</td>
+													<td>इनमें से कितनों के अंग्रेजी में उत्तर दिए गए / Out
+														of these how many replied in English</td>
+													<td>इनमें से कितनों के उत्तर अपेक्षित नहीं थे No. of
+														letter, for which reply was not required</td>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><input type="number" min="0" class="form-control"
+															th:classappend="${lettersReceivedInHindiError != null} ? 'is-invalid' : ''"
+															th:field="*{hindiLetterReceived}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:classappend="${lettersReceivedInHindiError != null} ? 'is-invalid' : ''"
+															th:field="*{hindiLetterRepliedInHindi}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:classappend="${lettersReceivedInHindiError != null} ? 'is-invalid' : ''"
+															th:field="*{hindiLetterRepliedInEnglish}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:classappend="${lettersReceivedInHindiError != null} ? 'is-invalid' : ''"
+															th:field="*{hindiLetterReplyWasNotRequired}"></td>
+												</tr>
+												<tr th:if="${lettersReceivedInHindiError}">
+													<td colspan="4" class="p-0 border-0">
+														<div class="alert alert-danger mb-0 py-2 px-3 rounded-0"
+															th:text="${lettersReceivedInHindiError}"></div>
+													</td>
+												</tr>
+											</tbody>
+										</table>
+										<h5>अंग्रेजी में प्राप्त पत्रों की स्थिति / Position
+											regarding letters received in English</h5>
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<td colspan="2">अंग्रेजी में प्राप्त कुल पत्र Total
+														number of letters received in English</td>
+													<td colspan="2">इनमें से कितनों के हिंदी/द्विभाषी में
+														उत्तर दिए गए Out of these how many replied in Hindi/
+														Bilingual</td>
+												</tr>
+												<tr>
+													<td>क क्षेत्र से / From Region A</td>
+													<td>ख क्षेत्र से / From Region B</td>
+													<td>क क्षेत्र को / To A Region</td>
+													<td>ख क्षेत्र को / To B Region</td>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{englishLetterReceivedFromRegionA}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{englishLetterReceivedFromRegionB}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:classappend="${englishLetterRepliedInHindiForRegionAError != null} ? 'is-invalid' : ''"
+															th:field="*{englishLetterRepliedInHindiForRegionA}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:classappend="${englishLetterRepliedInHindiForRegionBError != null} ? 'is-invalid' : ''"
+															th:field="*{englishLetterRepliedInHindiForRegionB}"></td>
+												</tr>
+												<tr th:if="${englishLetterRepliedInHindiForRegionAError}">
+													<td colspan="4" class="p-0 border-0">
+														<div class="alert alert-danger mb-0 py-2 px-3 rounded-0"
+															th:text="${englishLetterRepliedInHindiForRegionAError}">
+														</div>
+													</td>
+												</tr>
+												<tr th:if="${englishLetterRepliedInHindiForRegionBError}">
+													<td colspan="4" class="p-0 border-0">
+														<div class="alert alert-danger mb-0 py-2 px-3 rounded-0"
+															th:text="${englishLetterRepliedInHindiForRegionBError}">
+														</div>
+													</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+
+								<!-- Correspondence Card -->
+								<div class="card mb-3">
+									<div class="card-header bg-info text-white">मूल पत्राचार
+										/ Original Correspondence</div>
+									<div class="card-body">
+										<div class="alert alert-info">i. केंद्रीय सरकार के
+											कार्यालयों को/ To The Central Govt. Offices (टेलेक्स, फैक्स,
+											ई-मेल इत्यादि को सम्मिलित करते हुए/ including telex, Fax,
+											Email etc.) (सैक कार्यालय का आंतरिक पत्राचार इसमें शामिल न
+											किया जाए / Correspondence within SAC should not be included)</div>
+										<h5>केंद्रीय सरकार के कार्यालयों को/ To The Central Govt.
+											Offices</h5>
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<td>क्षेत्र / Region</td>
+													<td>हिंदी/द्विभाषी में In Hindi/ Bilingual</td>
+													<td>अंग्रेजी में In English</td>
+													<td>कुल Total</td>
+													<td>भेजे गए कुल पत्रों में हिंदी पत्रों का प्रतिशत %
+														of Hindi letters out of total letters issued</td>
+													<td>निर्धारित लक्ष्य Prescribed Targets</td>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td>क क्षेत्र / A</td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{centralCorrespondenceInHindiForRegionA}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{centralCorrespondenceInEnglishForRegionA}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{centralCorrespondenceTotalForRegionA}" readonly>
+													</td>
+													<td><input type="number" class="form-control"
+															th:field="*{centralCorrespondenceInHindiPerCentForRegionA}"
+															readonly>
+														<input type="hidden"
+															th:field="*{centralCorrespondenceTargetForRegionA}">
+													</td>
+													<td th:text="*{centralCorrespondenceTargetForRegionA} + '%'">90%
+													</td>
+												</tr>
+												<tr>
+													<td>ख क्षेत्र / B</td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{centralCorrespondenceInHindiForRegionB}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{centralCorrespondenceInEnglishForRegionB}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{centralCorrespondenceTotalForRegionB}" readonly>
+													</td>
+													<td><input type="number" class="form-control"
+															th:field="*{centralCorrespondenceInHindiPerCentForRegionB}"
+															readonly>
+														<input type="hidden"
+															th:field="*{centralCorrespondenceTargetForRegionB}">
+													</td>
+													<td th:text="*{centralCorrespondenceTargetForRegionB} + '%'">90%
+													</td>
+												</tr>
+												<tr>
+													<td>ग क्षेत्र / C</td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{centralCorrespondenceInHindiForRegionC}"></td>
+													<td><input type="number" min="0" class="form-control "
+															th:field="*{centralCorrespondenceInEnglishForRegionC}"></td>
+													<td><input type="number" min="0" class="form-control "
+															th:field="*{centralCorrespondenceTotalForRegionC}" readonly>
+													</td>
+													<td><input type="number" class="form-control "
+															th:field="*{centralCorrespondenceInHindiPerCentForRegionC}"
+															readonly>
+														<input type="hidden"
+															th:field="*{centralCorrespondenceTargetForRegionC}">
+													</td>
+													<td th:text="*{centralCorrespondenceTargetForRegionC} + '%'">55%
+													</td>
+												</tr>
+											</tbody>
+										</table>
+
+										<h5>ii. क व ख क्षेत्र के राज्य/ संघ राज्य क्षेत्रों के
+											कार्यालयों/ व्यक्तियों को भेजे गए पत्र Letters sent to the
+											offices/ individuals in States/UTS</h5>
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<td>क्षेत्र / Region</td>
+													<td>हिंदी/द्विभाषी में In Hindi/ Bilingual</td>
+													<td>अंग्रेजी में In English</td>
+													<td>कुल Total</td>
+													<td>भेजे गए कुल पत्रों में हिंदी पत्रों का प्रतिशत %
+														of Hindi letters out of total letters issued</td>
+													<td>निर्धारित लक्ष्य Prescribed Targets</td>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td>क क्षेत्र / A</td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{stateCorrespondenceInHindiForRegionA}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{stateCorrespondenceInEnglishForRegionA}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{stateCorrespondenceTotalForRegionA}" readonly>
+													</td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{stateCorrespondenceInHindiPerCentForRegionA}"
+															readonly>
+														<input type="hidden"
+															th:field="*{stateCorrespondenceInHindiTargetForRegionA}">
+													</td>
+													<td th:text="*{stateCorrespondenceInHindiTargetForRegionA} + '%'">
+														90%</td>
+												</tr>
+												<tr>
+													<td>ख क्षेत्र / B</td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{stateCorrespondenceInHindiForRegionB}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{stateCorrespondenceInEnglishForRegionB}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{stateCorrespondenceTotalForRegionB}" readonly>
+													</td>
+													<td><input type="number" class="form-control"
+															th:field="*{stateCorrespondenceInHindiPerCentForRegionB}"
+															readonly>
+														<input type="hidden"
+															th:field="*{stateCorrespondenceInHindiTargetForRegionB}">
+													</td>
+													<td th:text="*{stateCorrespondenceInHindiTargetForRegionB} + '%'">
+														90%</td>
+												</tr>
+											</tbody>
+										</table>
+
+									</div>
+								</div>
+
+								<!-- Notings Card -->
+								<div class="card mb-3">
+									<div class="card-header bg-info text-white">टिप्पणियाँ/Notings</div>
+									<div class="card-body">
+										<h5>फाइलों/दस्तावेजों पर लिखी गई टिप्पणियों की सं.
+											(तिमाही के दौरान / Notings written on files/documents during
+											quarter)</h5>
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<td>हिंदी में लिखी गई टिप्पणियों के पृष्ठों की संख्या
+														/ No. of pages written in Hindi Noting</td>
+													<td>अंग्रेजी में लिखी गई टिप्पणियों के पृष्ठों की
+														संख्या / No. of pages written in English Noting</td>
+													<td>कुल / Total</td>
+													<td>भेजे गए कुल टिप्पणियाँ में हिंदी टिप्पणियाँ का
+														प्रतिशत / % of Hindi Notings out of total Notings issued</td>
+													<td>लक्ष्य % / Target %</td>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><input type="number" min="0" class="form-control noting-input"
+															data-type="hin" th:field="*{hindiNoting}"></td>
+													<td><input type="number" min="0" class="form-control noting-input"
+															data-type="eng" th:field="*{englishNoting}"></td>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{totalNoting}" readonly></td>
+													<td><input type="number" min="55" class="form-control"
+															th:field="*{percentHindiNoting}" readonly>
+														<input type="hidden" th:field="*{percentHindiNotingTarget}">
+													</td>
+													<td th:text="*{percentHindiNotingTarget} + '%'"> 55%</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+
+
+
+								<!-- Expenditure Card -->
+								<div class="card mb-3">
+									<div class="card-header bg-info text-white">व्यय /
+										Expenditure</div>
+									<div class="card-body">
+
+										<div class="alert alert-info">समाचार पत्रों में प्रकाशित
+											विज्ञापनों पर खर्च / Expenditure on advertisement published
+											in newspapers (रुपयों में / In Rs.)</div>
+
+										<!-- Hindi Newspapers -->
+										<h5>हिन्दी समाचार पत्र / Hindi News Papers</h5>
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<th>क क्षेत्र</th>
+													<th>ख क्षेत्र</th>
+													<th>ग क्षेत्र</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><input type="number" min="0" class="form-control calc-expense"
+															th:field="*{expenditureInHindiNewsPaperInRegionA}"></td>
+													<td><input type="number" min="0" class="form-control calc-expense"
+															th:field="*{expenditureInHindiNewsPaperInRegionB}"></td>
+													<td><input type="number" min="0" class="form-control calc-expense"
+															th:field="*{expenditureInHindiNewsPaperInRegionC}"></td>
+												</tr>
+												<tr th:if="${expenditureFileError}">
+													<td colspan="4" class="p-0 border-0">
+														<div class="alert alert-danger mb-0 py-2 px-3 rounded-0"
+															th:text="${expenditureFileError}"></div>
+													</td>
+												</tr>
+											</tbody>
+										</table>
+
+										<!-- English Newspapers -->
+										<h5>अंग्रेजी समाचार पत्र / English News Papers</h5>
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<th>क क्षेत्र</th>
+													<th>ख क्षेत्र</th>
+													<th>ग क्षेत्र</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><input type="number" min="0" class="form-control calc-expense"
+															th:field="*{expenditureInEnglishNewsPaperInRegionA}"></td>
+													<td><input type="number" min="0" class="form-control calc-expense"
+															th:field="*{expenditureInEnglishNewsPaperInRegionB}"></td>
+													<td><input type="number" min="0" class="form-control calc-expense"
+															th:field="*{expenditureInEnglishNewsPaperInRegionC}"></td>
+												</tr>
+											</tbody>
+										</table>
+
+										<!-- Other Newspapers -->
+										<h5>अन्य समाचार पत्र / Other News Papers</h5>
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<th>क क्षेत्र</th>
+													<th>ख क्षेत्र</th>
+													<th>ग क्षेत्र</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><input type="number" min="0" class="form-control calc-expense"
+															th:field="*{expenditureInOtherNewsPaperInRegionA}"></td>
+													<td><input type="number" min="0" class="form-control calc-expense"
+															th:field="*{expenditureInOtherNewsPaperInRegionB}"></td>
+													<td><input type="number" min="0" class="form-control calc-expense"
+															th:field="*{expenditureInOtherNewsPaperInRegionC}"></td>
+												</tr>
+											</tbody>
+										</table>
+
+										<!-- Total Expenditure -->
+										<h5>कुल व्यय / Total Expenditure</h5>
+										<table class="table table-bordered">
+											<tbody>
+												<tr>
+													<td><input type="number" class="form-control"
+															th:field="*{expenditureInNewsPaperTotal}" readonly
+															id="expenditureInNewsPaperTotalInput">
+													</td>
+												</tr>
+												<tr id="proofFileRow" style="display:none;">
+													<td>
+														<label for="proofOfExpenditureFile">Expenditure Proof
+															File</label>
+														<input type="file" class="form-control"
+															id="proofOfExpenditureFile" name="proofOfExpenditureFile"
+															accept="application/pdf,.pdf">
+														<div th:if="${quarterlyProgress.proofOfExpenditureFileName}"
+															class="mt-2">
+															<a th:href="@{/coordinator/quarterly-progress/download/proofOfExpenditure/{id}(id=${quarterlyProgress.id})}"
+																target="_blank"
+																th:text="${'Download ' + quarterlyProgress.proofOfExpenditureFileName}"></a>
+														</div>
+													</td>
+												</tr>
+											</tbody>
+										</table>
+
+									</div>
+									<!-- card-body -->
+								</div>
+								<!-- card -->
+
+
+
+
+								<!-- Meetings Card -->
+								<div class="card mb-3">
+									<div class="card-header bg-info text-white">बैठकें/Meetings</div>
+									<div class="card-body">
+										<div class="alert alert-info">शीर्षस्थ प्रशासनिक बैठकें/
+											High level administrative meetings</div>
+										<table class="table table-bordered">
+											<thead>
+												<tr>
+													<td>तिमाही के दौरान हुई शीर्षस्थ प्रशासनिक बैठकों की
+														संख्या No. of high level administrative meeting held
+														during the quarter (Meetings with director only)</td>
+													<td>ऐसी कितनी बैठकों में वार्तालाप/कार्रवाईयाँ पूरी
+														तरह हिंदी में की गईं No. of meeting in which discussion
+														/Proceedings held totally in Hindi</td>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td><input type="number" min="0" class="form-control"
+															th:field="*{highLevelAdminMeetingHeld}">
+													</td>
+													<td>
+														<input type="number" min="0" class="form-control"
+															th:field="*{highLevelAdminMeetingHeldInHindi}">
+														<div id="meetingHindiError" class="text-danger small mt-1"
+															style="display:none;">
+															&#9888; Meetings held in Hindi cannot exceed total meetings
+															held.
+														</div>
+													</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+
+								<!-- Achievement Card -->
+								<div class="card mb-3">
+									<div class="card-header bg-info text-white">उपलब्धियाँ/Achievement</div>
+									<div class="card-body">
+
+										<div class="alert alert-info">राजभाषा संबंधी उल्लेखनीय
+											कार्य/ उपलब्धियों का संक्षिप्त विवरण Details of specific
+											activities/ achievement relating to Official Language during
+											the quarter:</div>
+										<h5>Specific Activities/ Achievements:</h5>
+										<textarea class="form-control" th:field="*{specificActivities}"></textarea>
+									</div>
+								</div>
+
+								<!-- Approver -->
+								<div class="row mt-3">
+									<div class="col-md-4">
+										<label>Approver</label> <select class="form-control" name="approver">
+											<option value="" disabled>Select Approver</option>
+											<option th:each="approver : ${approvers}" th:value="${approver.username}"
+												th:text="${approver.userProfile.fullName}"
+												th:selected="${(quarterlyProgress.approver == null and coordinatedDivisionHead != null) 
+                                  ? (approver.username.equals(coordinatedDivisionHead.username)) 
+                                  : (quarterlyProgress.approver != null and approver.username.equals(quarterlyProgress.approver.username))}">
+											</option>
+										</select>
+									</div>
+								</div>
+								<!-- Submit -->
+								<div class="mt-3">
+									<button type="submit" class="btn btn-primary">Save
+										Progress</button>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<div th:replace="~{footer :: footerFragment}"></div>
+	<script>
+		function toNumber(val) { const n = parseFloat(val); return isNaN(n) ? 0 : n; }
+
+		// Documents total
+		function updateIssuedDocument() {
+			const issuedEnglishDoc = toNumber(document.getElementById('issuedEnglishDoc').value);
+			const issuedBilingualDoc = toNumber(document.getElementById('issuedBilingualDoc').value);
+			const issuedTotalDoc = issuedEnglishDoc + issuedBilingualDoc;
+			document.getElementById('issuedTotalDoc').value = issuedTotalDoc;
+
+			const justificationOnlyEnglishDoc = document.getElementById('justificationOnlyEnglishDoc');
+			const justificationRow = document.getElementById('justificationOnlyEnglishDocRow');
+			if (issuedEnglishDoc > 0) {
+				if (justificationOnlyEnglishDoc && !justificationOnlyEnglishDoc.value) {
+					const justification = prompt("Please provide justification for English-only document(s):");
+					if (justification !== null && justification.trim() !== "") {
+						justificationOnlyEnglishDoc.value = justification;
+						if (justificationRow) justificationRow.style.display = '';
+					} else {
+						alert("Justification is required for English-only document(s).");
+						document.getElementById('issuedEnglishDoc').value = 0;
+						justificationOnlyEnglishDoc.value = '';
+						if (justificationRow) justificationRow.style.display = 'none';
+						document.getElementById('issuedTotalDoc').value = issuedBilingualDoc;
+					}
+				}
+			} else {
+				if (justificationOnlyEnglishDoc) justificationOnlyEnglishDoc.value = '';
+				if (justificationRow) justificationRow.style.display = 'none';
+			}
+		}
+		document.getElementById('issuedEnglishDoc').addEventListener('input', updateIssuedDocument);
+		document.getElementById('issuedBilingualDoc').addEventListener('input', updateIssuedDocument);
+		
+
+
+
+		// पत्र/Letters Received in Hindi - Hindi Violation Alert
+		function updateLetters() {
+			const hindiLetterReceived = toNumber(document.getElementById('hindiLetterReceived').value);
+			const hindiLetterRepliedInHindi = toNumber(document.getElementById('hindiLetterRepliedInHindi').value);
+			const hindiLetterRepliedInEnglish = toNumber(document.getElementById('hindiLetterRepliedInEnglish').value);
+			const hindiLetterReplyWasNotRequired = toNumber(document.getElementById('hindiLetterReplyWasNotRequired').value);
+
+			if (hindiLetterRepliedInEnglish > 0) {
+				alert("Violation of Hindi language rule! हिंदी में प्राप्त पत्रों का जवाब अंग्रेजी में नहीं दिया जा सकता है| .");
+				document.getElementById('hindiLetterRepliedInEnglish').value = 0;
+			}
+			//if((toNumber(hindiLetterRepliedInHindi) + toNumber(hindiLetterRepliedInEnglish) + toNumber(hindiLetterReplyWasNotRequired)) > toNumber(hindiLetterReceived)) {
+				//alert("More letters are replied as compared to received letters.");
+				//document.getElementById('hindiLetterReplyWasNotRequired').value = 0;
+			//}
+			//if((toNumber(hindiLetterRepliedInHindi) + toNumber(hindiLetterRepliedInEnglish) + toNumber(hindiLetterReplyWasNotRequired)) < toNumber(hindiLetterReceived)) {
+				//alert("You have not replied to all the received letters. Please reply to all the received letters.");
+				//document.getElementById('hindiLetterReplyWasNotRequired').value = 0;
+			//}
+		}
+		document.getElementById('hindiLetterRepliedInEnglish').addEventListener('change', updateLetters);
+
+		
+		function updatecentralCorrespondenceForRegionA() {
+			const centralCorrespondenceInHindiForRegionA = toNumber(document.getElementById('centralCorrespondenceInHindiForRegionA').value);
+			const centralCorrespondenceInEnglishForRegionA = toNumber(document.getElementById('centralCorrespondenceInEnglishForRegionA').value);
+			const centralCorrespondenceTotalForRegionA = centralCorrespondenceInHindiForRegionA + centralCorrespondenceInEnglishForRegionA;
+			document.getElementById('centralCorrespondenceTotalForRegionA').value = centralCorrespondenceTotalForRegionA;
+
+			const centralCorrespondenceInHindiPerCentForRegionA = centralCorrespondenceTotalForRegionA > 0 ? ((centralCorrespondenceInHindiForRegionA / centralCorrespondenceTotalForRegionA) * 100).toFixed(2) : (100.0).toFixed(2);
+
+			document.getElementById('centralCorrespondenceInHindiPerCentForRegionA').value = centralCorrespondenceInHindiPerCentForRegionA;
+
+
+			const centralCorrespondenceTargetForRegionA = document.getElementById('centralCorrespondenceTargetForRegionA').value;
+
+			if (toNumber(centralCorrespondenceInHindiPerCentForRegionA) >= toNumber(centralCorrespondenceTargetForRegionA)) {
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionA').classList.remove("text-danger");
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionA').classList.add("text-success");
+			}
+			else {
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionA').classList.remove("text-success");
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionA').classList.add("text-danger");
+			}
+
+		}
+		document.getElementById('centralCorrespondenceInHindiForRegionA').addEventListener('input', updatecentralCorrespondenceForRegionA);
+		document.getElementById('centralCorrespondenceInEnglishForRegionA').addEventListener('input', updatecentralCorrespondenceForRegionA);
+
+
+
+		function updatecentralCorrespondenceForRegionB() {
+			const centralCorrespondenceInHindiForRegionB = toNumber(document.getElementById('centralCorrespondenceInHindiForRegionB').value);
+			const centralCorrespondenceInEnglishForRegionB = toNumber(document.getElementById('centralCorrespondenceInEnglishForRegionB').value);
+			const centralCorrespondenceTotalForRegionB = centralCorrespondenceInHindiForRegionB + centralCorrespondenceInEnglishForRegionB;
+			document.getElementById('centralCorrespondenceTotalForRegionB').value = centralCorrespondenceTotalForRegionB;
+
+			const centralCorrespondenceInHindiPerCentForRegionB = centralCorrespondenceTotalForRegionB > 0 ? ((centralCorrespondenceInHindiForRegionB / centralCorrespondenceTotalForRegionB) * 100).toFixed(2) : (100.0).toFixed(2);
+
+			document.getElementById('centralCorrespondenceInHindiPerCentForRegionB').value = centralCorrespondenceInHindiPerCentForRegionB;
+
+
+			const centralCorrespondenceTargetForRegionB = document.getElementById('centralCorrespondenceTargetForRegionB').value;
+
+			if (toNumber(centralCorrespondenceInHindiPerCentForRegionB) >= toNumber(centralCorrespondenceTargetForRegionB)) {
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionB').classList.remove("text-danger");
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionB').classList.add("text-success");
+			}
+			else {
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionB').classList.add("text-danger");
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionB').classList.remove("text-success");
+			}
+
+		}
+
+		document.getElementById('centralCorrespondenceInHindiForRegionB').addEventListener('input', updatecentralCorrespondenceForRegionB);
+		document.getElementById('centralCorrespondenceInEnglishForRegionB').addEventListener('input', updatecentralCorrespondenceForRegionB);
+
+		function updatecentralCorrespondenceForRegionC() {
+			const centralCorrespondenceInHindiForRegionC = toNumber(document.getElementById('centralCorrespondenceInHindiForRegionC').value);
+			const centralCorrespondenceInEnglishForRegionC = toNumber(document.getElementById('centralCorrespondenceInEnglishForRegionC').value);
+			const centralCorrespondenceTotalForRegionC = centralCorrespondenceInHindiForRegionC + centralCorrespondenceInEnglishForRegionC;
+			document.getElementById('centralCorrespondenceTotalForRegionC').value = centralCorrespondenceTotalForRegionC;
+
+			const centralCorrespondenceInHindiPerCentForRegionC = centralCorrespondenceTotalForRegionC > 0 ? ((centralCorrespondenceInHindiForRegionC / centralCorrespondenceTotalForRegionC) * 100).toFixed(2) : (100.0).toFixed(2);
+
+			document.getElementById('centralCorrespondenceInHindiPerCentForRegionC').value = centralCorrespondenceInHindiPerCentForRegionC;
+
+
+			const centralCorrespondenceTargetForRegionC = document.getElementById('centralCorrespondenceTargetForRegionC').value;
+
+			if (toNumber(centralCorrespondenceInHindiPerCentForRegionC) >= toNumber(centralCorrespondenceTargetForRegionC)) {
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionC').classList.remove("text-danger");
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionC').classList.add("text-success");
+			}
+			else {
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionC').classList.add("text-danger");
+				document.getElementById('centralCorrespondenceInHindiPerCentForRegionC').classList.remove("text-success");
+			}
+
+		}
+
+		document.getElementById('centralCorrespondenceInHindiForRegionC').addEventListener('input', updatecentralCorrespondenceForRegionC);
+		document.getElementById('centralCorrespondenceInEnglishForRegionC').addEventListener('input', updatecentralCorrespondenceForRegionC);
+
+
+
+   		// Letters sent to the offices/ individuals in States/UTS
+		function updateStateCorrespondenceRegionA() {
+			const stateCorrespondenceInHindiForRegionA = toNumber(document.getElementById('stateCorrespondenceInHindiForRegionA').value);
+			const stateCorrespondenceInEnglishForRegionA = toNumber(document.getElementById('stateCorrespondenceInEnglishForRegionA').value);
+			const stateCorrespondenceTotalForRegionA = stateCorrespondenceInHindiForRegionA + stateCorrespondenceInEnglishForRegionA;
+			document.getElementById('stateCorrespondenceTotalForRegionA').value = stateCorrespondenceTotalForRegionA;
+
+			const stateCorrespondenceInHindiPerCentForRegionA = stateCorrespondenceTotalForRegionA > 0 ? ((stateCorrespondenceInHindiForRegionA / stateCorrespondenceTotalForRegionA) * 100).toFixed(2) : (100.0).toFixed(2);
+			document.getElementById('stateCorrespondenceInHindiPerCentForRegionA').value = stateCorrespondenceInHindiPerCentForRegionA;
+
+			const stateCorrespondenceInHindiTargetForRegionA = document.getElementById('stateCorrespondenceInHindiTargetForRegionA').value;
+
+			if (toNumber(stateCorrespondenceInHindiPerCentForRegionA) >= toNumber(stateCorrespondenceInHindiTargetForRegionA)) {
+				document.getElementById('stateCorrespondenceInHindiPerCentForRegionA').classList.remove("text-danger");
+				document.getElementById('stateCorrespondenceInHindiPerCentForRegionA').classList.add("text-success");
+			}
+			else {
+				document.getElementById('stateCorrespondenceInHindiPerCentForRegionA').classList.add("text-danger");
+				document.getElementById('stateCorrespondenceInHindiPerCentForRegionA').classList.remove("text-success");
+			}
+		}
+		document.getElementById('stateCorrespondenceInHindiForRegionA').addEventListener('input', updateStateCorrespondenceRegionA);
+		document.getElementById('stateCorrespondenceInEnglishForRegionA').addEventListener('input', updateStateCorrespondenceRegionA);
+
+
+		function updateStateCorrespondenceRegionB() {
+			const stateCorrespondenceInHindiForRegionB = toNumber(document.getElementById('stateCorrespondenceInHindiForRegionB').value);
+			const stateCorrespondenceInEnglishForRegionB = toNumber(document.getElementById('stateCorrespondenceInEnglishForRegionB').value);
+			const stateCorrespondenceTotalForRegionB = stateCorrespondenceInHindiForRegionB + stateCorrespondenceInEnglishForRegionB;
+			document.getElementById('stateCorrespondenceTotalForRegionB').value = stateCorrespondenceTotalForRegionB;
+
+			const stateCorrespondenceInHindiPerCentForRegionB = stateCorrespondenceTotalForRegionB > 0 ? ((stateCorrespondenceInHindiForRegionB / stateCorrespondenceTotalForRegionB) * 100).toFixed(2) : (100.0).toFixed(2);
+			document.getElementById('stateCorrespondenceInHindiPerCentForRegionB').value = stateCorrespondenceInHindiPerCentForRegionB;
+
+			const stateCorrespondenceInHindiTargetForRegionB = document.getElementById('stateCorrespondenceInHindiTargetForRegionB').value;
+
+			if (toNumber(stateCorrespondenceInHindiPerCentForRegionB) >= toNumber(stateCorrespondenceInHindiTargetForRegionB)) {
+				document.getElementById('stateCorrespondenceInHindiPerCentForRegionB').classList.remove("text-danger");
+				document.getElementById('stateCorrespondenceInHindiPerCentForRegionB').classList.add("text-success");
+			}
+			else {
+				document.getElementById('stateCorrespondenceInHindiPerCentForRegionB').classList.add("text-danger");
+				document.getElementById('stateCorrespondenceInHindiPerCentForRegionB').classList.remove("text-success");
+			}
+		}
+		document.getElementById('stateCorrespondenceInHindiForRegionB').addEventListener('input', updateStateCorrespondenceRegionB);
+		document.getElementById('stateCorrespondenceInEnglishForRegionB').addEventListener('input', updateStateCorrespondenceRegionB);
+
+
+		// Notings 
+		function updateNotings() {
+
+			const hindiNoting = toNumber(document.getElementById('hindiNoting').value);
+			const englishNoting = toNumber(document.getElementById('englishNoting').value);
+			const totalNoting = hindiNoting + englishNoting;
+			document.getElementById('totalNoting').value = totalNoting;
+
+			const percentHindiNoting = totalNoting > 0 ? ((hindiNoting / totalNoting) * 100).toFixed(2) : (100.0).toFixed(2);
+
+			document.getElementById('percentHindiNoting').value = percentHindiNoting;
+
+			const percentHindiNotingTarget = document.getElementById('percentHindiNotingTarget').value;
+
+			if (toNumber(percentHindiNoting) >= toNumber(percentHindiNotingTarget)) {
+				document.getElementById('percentHindiNoting').classList.remove("text-danger");
+				document.getElementById('percentHindiNoting').classList.add("text-success");
+			}
+			else {
+				document.getElementById('percentHindiNoting').classList.add("text-danger");
+				document.getElementById('percentHindiNoting').classList.remove("text-success");
+			}
+		}
+		document.getElementById('hindiNoting').addEventListener('input', updateNotings);
+		document.getElementById('englishNoting').addEventListener('input', updateNotings);
+
+
+		// Expenditure total
+		function updateExpenditureTotal() {
+			let total = 0;
+			document.querySelectorAll('.calc-expense').forEach(input => {
+				const val = toNumber(input.value);
+				if (!isNaN(val)) total += val;
+			});
+			const totalField = document.querySelector('input[name="expenditureInNewsPaperTotal"]');
+			totalField.value = total;
+			toggleProofFileInput();
+		}
+		document.querySelectorAll('.calc-expense').forEach(input => input.addEventListener('input', updateExpenditureTotal));
+
+		// Show/hide file upload if expenditure > 0
+		function toggleProofFileInput() {
+			const total = toNumber(document.getElementById('expenditureInNewsPaperTotalInput').value);
+			const row = document.getElementById('proofFileRow');
+			const proofFileInput = document.getElementById('proofOfExpenditureFile');
+			const proofFileNameInput = document.getElementById('proofOfExpenditureFileName');
+			if (row) {
+				if (total > 0) {
+					row.style.display = '';
+				} else {
+					row.style.display = 'none';
+					if (proofFileInput) proofFileInput.value = '';
+					if (proofFileNameInput) proofFileNameInput.value = '';
+				}
+			}
+		}
+		//document.getElementById('expenditureInNewsPaperTotalInput').addEventListener('input', toggleProofFileInput);
+		//document.addEventListener('DOMContentLoaded', toggleProofFileInput);
+
+		// Set file name to hidden input on file select
+		const fileInput = document.getElementById('proofOfExpenditureFile');
+		if (fileInput) {
+			fileInput.addEventListener('change', function () {
+				if (this.files.length > 0) {
+					const fileNameInput = document.getElementById('proofOfExpenditureFileName');
+					if (fileNameInput) {
+						fileNameInput.value = this.files[0].name;
+					}
+				}
+			});
+		}
+
+
+
+		// Meeting Hindi validation: HeldInHindi must not exceed Held
+		const meetingHeldInput = document.getElementById('highLevelAdminMeetingHeld');
+		const meetingHindiInput = document.getElementById('highLevelAdminMeetingHeldInHindi');
+		const meetingHindiError = document.getElementById('meetingHindiError');
+
+		function validateMeetingHindi() {
+			const held = toNumber(meetingHeldInput.value);
+			const heldHindi = toNumber(meetingHindiInput.value);
+			if (heldHindi > held) {
+				meetingHindiError.style.display = 'block';
+				meetingHindiInput.classList.add('is-invalid');
+				// Auto-cap to the maximum allowed value
+				meetingHindiInput.value = held;
+			} else {
+				meetingHindiError.style.display = 'none';
+				meetingHindiInput.classList.remove('is-invalid');
+			}
+		}
+
+		if (meetingHeldInput) meetingHeldInput.addEventListener('input', validateMeetingHindi);
+		if (meetingHindiInput) meetingHindiInput.addEventListener('input', validateMeetingHindi);
+
+		// Block form submission if meeting constraint is violated
+		document.querySelector('form').addEventListener('submit', function (e) {
+			const held = toNumber(meetingHeldInput ? meetingHeldInput.value : 0);
+			const heldHindi = toNumber(meetingHindiInput ? meetingHindiInput.value : 0);
+			if (heldHindi > held) {
+				e.preventDefault();
+				meetingHindiError.style.display = 'block';
+				meetingHindiInput.classList.add('is-invalid');
+				meetingHindiInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			}
+
+			// Require proof file when expenditure > 0
+			const expenditureTotal = toNumber(document.getElementById('expenditureInNewsPaperTotalInput').value);
+			const proofFileInput = document.getElementById('proofOfExpenditureFile');
+			const hasExistingFile = document.querySelector('#proofFileRow a') !== null;
+			if (expenditureTotal > 0 && proofFileInput && !proofFileInput.value && !hasExistingFile) {
+				e.preventDefault();
+				let proofError = document.getElementById('proofFileError');
+				if (!proofError) {
+					proofError = document.createElement('div');
+					proofError.id = 'proofFileError';
+					proofError.className = 'text-danger small mt-1';
+					proofFileInput.parentNode.insertBefore(proofError, proofFileInput.nextSibling);
+				}
+				proofError.textContent = '⚠ Proof of Expenditure file is required when newspaper expenditure is non-zero.';
+				proofError.style.display = 'block';
+				proofFileInput.classList.add('is-invalid');
+				proofFileInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			} else {
+				const proofError = document.getElementById('proofFileError');
+				if (proofError) proofError.style.display = 'none';
+				if (proofFileInput) proofFileInput.classList.remove('is-invalid');
+			}
+		});
+
+
+		
+		// Always keep justification field hidden
+		document.addEventListener('DOMContentLoaded', function () {
+			const justificationField = document.getElementById('justificationOnlyEnglishDocField');
+			if (justificationField) {
+				justificationField.style.display = 'none';
+			}
+		});
+	</script>
+
+</body>
+
+</html>

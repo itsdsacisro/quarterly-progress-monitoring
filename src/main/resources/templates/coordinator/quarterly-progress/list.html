@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{header :: headerFragment(title='Quarterly Progress List')}">
+</head>
+
+<body>
+    <div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+    <div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+
+    <main id="main" class="main">
+        <div class="pagetitle">
+            <h1>View Reports</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item">Coordinator</li>
+                    <li class="breadcrumb-item active">View Reports</li>
+                </ol>
+            </nav>
+        </div>
+        <section>
+            <!-- Alerts -->
+            <div class="mb-3">
+                <div th:if="${alertDanger}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <p class="mb-0" th:text="${alertDanger}"></p>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${alertSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <p class="mb-0" th:text="${alertSuccess}"></p>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+
+            <a th:href="@{/coordinator/quarterly-progress/create}" class="btn btn-primary">Create New</a>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Quarter</th>
+                        <th>Division</th>
+                        <th>Status</th>
+                        <th>Submitted By</th>
+                        <th>Submit Date</th>
+                        <th>Approver</th>
+                        <!-- Add headers for all other attributes -->
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="progress, itr : ${progressList}">
+                        <td th:text="${itr.count}"></td>
+                        <td th:text="${progress.quarter}"></td>
+                        <td th:text="${progress.division}"></td>
+                        <td th:text="${progress.status}"></td>
+                        <td th:text="${progress.submitter != null ? progress.submitter.userProfile.fullName : ''}"></td>
+                        <td th:text="${progress.submitDateTime != null ? #temporals.format(progress.submitDateTime, 'dd-MM-yyyy hh:mm a') : ''}"></td>
+                        <td th:text="${progress.approver != null ? progress.approver.userProfile.fullName : ''}"></td>
+                        <!-- Add columns for all other attributes -->
+                        <td>
+                            <a th:href="@{/coordinator/quarterly-progress/view/{id}(id=${progress.id})}" class="btn btn-info">View</a>
+                            <a th:if="${progress.status == null or progress.status.name() == 'SAVED' or progress.status.name() == 'REFERBACK'}"
+                               th:href="@{/coordinator/quarterly-progress/edit/{id}(id=${progress.id})}" class="btn btn-warning">Edit</a>
+                            <a th:if="${progress.status == null or progress.status.name() == 'SAVED'}"
+                               th:href="@{/coordinator/quarterly-progress/sendForApproval/{id}(id=${progress.id})}" class="btn btn-success">Send for Approval</a>
+                            <a th:if="${progress.status.name() == 'PENDING_APPROVAL' and progress.approver != null and progress.approver.username == #authentication.name}"
+                               th:href="@{/coordinator/quarterly-progress/approve/{id}(id=${progress.id})}" class="btn btn-primary">Approve</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+
+</html>

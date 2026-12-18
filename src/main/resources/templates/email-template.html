@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f9;
+            color: #333;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 30px;
+            text-align: center;
+            color: #ffffff;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #1e3c72;
+            font-weight: 600;
+        }
+        .message {
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        .info-card {
+            background-color: #f8fafd;
+            border-left: 4px solid #1e3c72;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 0 8px 8px 0;
+        }
+        .info-row {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #555;
+        }
+        .info-value {
+            color: #1e3c72;
+        }
+        .button-container {
+            text-align: center;
+            padding-top: 10px;
+        }
+        .button {
+            display: inline-block;
+            padding: 14px 35px;
+            background-color: #1a73e8;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: 0 4px 10px rgba(26, 115, 232, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .footer {
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            background-color: #fafbfc;
+            border-top: 1px solid #eeeeee;
+        }
+        .deadline {
+            color: #d93025;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>QPR Reminder</h1>
+        </div>
+        <div class="content">
+            <div class="greeting" th:text="'Hello, ' + ${fullName} + '!'">Hello, User!</div>
+            <div class="message">
+                <p>This is a periodic reminder regarding your <strong>Quarterly Progress Report (QPR)</strong> submission.</p>
+                <div class="info-card">
+                    <div class="info-row">
+                        <span class="info-label">Submission Status:</span>
+                        <span class="info-value"><strong th:text="${status}">Not Submitted</strong></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Deadline:</span>
+                        <span class="info-value"><span class="deadline" th:text="${lastDate}">01/01/2026</span></span>
+                    </div>
+                </div>
+                <p>Please ensure that your report is updated and submitted before the deadline to facilitate timely review and processing.</p>
+            </div>
+            <div class="button-container">
+                <a th:href="${link}" class="button" th:text="${action}">Submit Report</a>
+            </div>
+        </div>
+        <div class="footer">
+            <p>&copy; 2026 Quarterly Progress Monitoring System. This is an automated notification.</p>
+        </div>
+    </div>
+</body>
+</html>

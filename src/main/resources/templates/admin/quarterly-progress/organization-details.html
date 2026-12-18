@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{header :: headerFragment(title='Update Organization Details')}">
+</head>
+
+<body>
+    <div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+    <div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+    <main id="main" class="main">
+        <div class="pagetitle d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+                <h1>Update Organization Details</h1>
+                <nav>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/admin/quarterly-progress/list}">Home</a></li>
+                        <li class="breadcrumb-item active">Organization Details</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <section class="section">
+            <!-- Alerts -->
+            <div class="mb-3">
+                <div th:if="${alertDanger}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <p class="mb-0" th:text="${alertDanger}"></p>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${alertSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <p class="mb-0" th:text="${alertSuccess}"></p>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body pt-3">
+                            <form th:action="@{/report/admin/organization-details}" method="post"
+                                th:object="${orgDetails}">
+                                <input type="hidden" th:field="*{id}">
+
+                                <h5 class="card-title mt-0">Office Details</h5>
+
+                                <div class="mb-3">
+                                    <label for="officeNameAndAddressHindi" class="form-label">Office Name and Address
+                                        (Hindi)</label>
+                                    <textarea id="officeNameAndAddressHindi" th:field="*{officeNameAndAddressHindi}"
+                                        class="form-control" rows="2" required></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="officeNameAndAddressEnglish" class="form-label">Office Name and Address
+                                        (English)</label>
+                                    <textarea id="officeNameAndAddressEnglish" th:field="*{officeNameAndAddressEnglish}"
+                                        class="form-control" rows="2" required></textarea>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="rajbhashaOfficerPhoneNumber" class="form-label">Rajbhasha Officer
+                                            Phone</label>
+                                        <input type="text" id="rajbhashaOfficerPhoneNumber"
+                                            th:field="*{rajbhashaOfficerPhoneNumber}" class="form-control" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="rajbhashaOfficerEmail" class="form-label">Rajbhasha Officer
+                                            Email</label>
+                                        <input type="email" id="rajbhashaOfficerEmail"
+                                            th:field="*{rajbhashaOfficerEmail}" class="form-control" required />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="regionHindi" class="form-label">Region (Hindi)</label>
+                                        <select id="regionHindi" th:field="*{regionHindi}" class="form-select" required
+                                            onchange="syncEnglishRegion(this.value)">
+                                            <option value="क">क</option>
+                                            <option value="ख">ख</option>
+                                            <option value="ग">ग</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="regionEnglish" class="form-label">Region (English)</label>
+                                        <select id="regionEnglish" th:field="*{regionEnglish}" class="form-select"
+                                            required onchange="syncHindiRegion(this.value)">
+                                            <option value="A">A</option>
+                                            <option value="B">B</option>
+                                            <option value="C">C</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <h5 class="card-title mt-4">Chairman Details</h5>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="chairmanNameHindi" class="form-label">Chairman Name (Hindi)</label>
+                                        <input type="text" id="chairmanNameHindi" th:field="*{chairmanNameHindi}"
+                                            class="form-control" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="chairmanNameEnglish" class="form-label">Chairman Name
+                                            (English)</label>
+                                        <input type="text" id="chairmanNameEnglish" th:field="*{chairmanNameEnglish}"
+                                            class="form-control" required />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="chairmanDesignationHindi" class="form-label">Designation
+                                            (Hindi)</label>
+                                        <input type="text" id="chairmanDesignationHindi"
+                                            th:field="*{chairmanDesignationHindi}" class="form-control" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="chairmanDesignationEnglish" class="form-label">Designation
+                                            (English)</label>
+                                        <input type="text" id="chairmanDesignationEnglish"
+                                            th:field="*{chairmanDesignationEnglish}" class="form-control" required />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label for="chairmanPhoneNumber" class="form-label">Phone Number</label>
+                                        <input type="text" id="chairmanPhoneNumber" th:field="*{chairmanPhoneNumber}"
+                                            class="form-control" required />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="chairmanFaxNumber" class="form-label">Fax Number</label>
+                                        <input type="text" id="chairmanFaxNumber" th:field="*{chairmanFaxNumber}"
+                                            class="form-control" required />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="chairmanEmail" class="form-label">Email</label>
+                                        <input type="email" id="chairmanEmail" th:field="*{chairmanEmail}"
+                                            class="form-control" required />
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-2 mt-4">
+                                    <button type="submit" class="btn btn-primary">Update Details</button>
+                                    <a th:href="@{/admin/quarterly-progress/list}" class="btn btn-secondary">Cancel</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script th:inline="javascript">
+        function syncEnglishRegion(hindiVal) {
+            const engSelect = document.getElementById('regionEnglish');
+            if (hindiVal === 'क') engSelect.value = 'A';
+            else if (hindiVal === 'ख') engSelect.value = 'B';
+            else if (hindiVal === 'ग') engSelect.value = 'C';
+        }
+
+        function syncHindiRegion(engVal) {
+            const hindiSelect = document.getElementById('regionHindi');
+            if (engVal === 'A') hindiSelect.value = 'क';
+            else if (engVal === 'B') hindiSelect.value = 'ख';
+            else if (engVal === 'C') hindiSelect.value = 'ग';
+        }
+    </script>
+</body>
+
+</html>

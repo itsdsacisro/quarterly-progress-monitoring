@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{header :: headerFragment(title='TOLIC Dawa Report')}">
+</head>
+
+<body>
+    <style>
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h2, h3 {
+            text-align: center;
+            color: #2b6cb0;
+            margin-bottom: 10px;
+        }
+
+        .header-info {
+            margin-bottom: 30px;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            background: #f7fafc;
+        }
+
+        .section-title {
+            background: #ebf8ff;
+            color: #2c5282;
+            padding: 10px;
+            border-left: 5px solid #2b6cb0;
+            margin: 25px 0 15px 0;
+            font-weight: bold;
+        }
+
+        .form-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .label {
+            flex: 2;
+            padding-right: 20px;
+        }
+
+        .input-box {
+            flex: 1;
+            display: block;
+        }
+
+        .val-box {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            background-color: #f7fafc;
+            color: #2d3748;
+            font-weight: 500;
+            min-height: 38px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .val-box.text-start {
+            text-align: left;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #cbd5e0;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .footer {
+            margin-top: 40px;
+            border-top: 2px solid #2b6cb0;
+            padding-top: 20px;
+        }
+
+        .note {
+            font-size: 0.85em;
+            color: #718096;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        .submit-area {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            background: #2b6cb0;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .pagetitle {
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #2c5282;
+        }
+
+        .btn-print {
+            background: #4a5568;
+            margin-right: 10px;
+        }
+
+        .btn-print:hover {
+            background: #2d3748;
+        }
+
+        .requirement-bullet {
+            font-size: 0.82em;
+            color: #4a5568;
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        @media print {
+            .btn, .btn-print, .pagetitle, .header, .sidebar,
+            .top-bar-fragment, .side-bar-fragment, nav, .alert {
+                display: none !important;
+            }
+
+            .container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+
+            body { background: white !important; }
+
+            #main { margin: 0 !important; padding: 0 !important; }
+        }
+    </style>
+
+    <div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+    <div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+    <main id="main" class="main">
+        <div class="pagetitle">
+            <h1>TOLIC Dava Report View</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item">Reports</li>
+                    <li class="breadcrumb-item"><a th:href="@{/report/admin/dava-reports}">Dava Reports</a></li>
+                    <li class="breadcrumb-item active">View Report</li>
+                </ol>
+            </nav>
+        </div>
+        <section class="section">
+            <div class="container">
+                <h2>नगर राजभाषा कार्यान्‍वयन समिति, अहमदाबाद</h2>
+                <h3 style="font-size: 1em; color: #4a5568; font-weight: normal; text-align: center; margin-bottom: 5px;">
+                    वर्ष <span th:text="${report.evaluationYear != null ? report.evaluationYear.year + '-' + #strings.substring(report.evaluationYear.plusYears(1).year, 2, 4) : '2024-25'}"></span>
+                    (01/04/<span th:text="${report.evaluationYear != null ? report.evaluationYear.year : '2024'}"></span> से
+                    31/03/<span th:text="${report.evaluationYear != null ? report.evaluationYear.plusYears(1).year : '2025'}"></span>) के दौरान
+                </h3>
+                <h3 style="font-size: 1.1em; color: #2d3748; text-align: center; margin-bottom: 25px;">
+                    राजभाषा कार्यान्वयन में श्रेष्ठ कार्य निष्पादन के लिए पुरस्कार हेतु दावे संबंधी प्रपत्र
+                </h3>
+
+                <div class="form-group">
+                    <span class="label">रिपोर्ट का वर्ष / Evaluation Year:</span>
+                    <span class="input-box">
+                        <span class="val-box" th:text="${report.evaluationYear != null ? report.evaluationYear.year + '-' + #strings.substring(report.evaluationYear.plusYears(1).year, 2, 4) : '2024-25'}"></span>
+                    </span>
+                </div>
+
+                <!-- Office Details -->
+                <div class="header-info">
+                    <div class="form-group" style="border-bottom:none; margin-bottom:0;">
+                        <span class="label" style="flex: 1;">कार्यालय का नाम:</span>
+                        <span class="input-box" style="flex: 1;"><span class="val-box text-start" th:text="${report.officeName}"></span></span>
+                    </div>
+                    <div class="form-group" style="border-bottom:none; margin-bottom:0;">
+                        <span class="label" style="flex: 1;">कार्यालय का पता:</span>
+                        <span class="input-box" style="flex: 1;"><span class="val-box text-start" th:text="${report.officeAddress}"></span></span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label">फोन नं. व फैक्स नं.:</span>
+                        <span class="input-box" style="display:flex; gap:8px;">
+                            <span class="val-box" th:text="${report.officePhone}" style="flex:1;"></span>
+                            <span class="val-box" th:text="${report.officeFax}" style="flex:1;"></span>
+                        </span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label">कार्यालय का ई-मेल पता:</span>
+                        <span class="input-box"><span class="val-box text-start" th:text="${report.officeEmail}"></span></span>
+                    </div>
+                    <div class="form-group">
+                        <span class="label">कार्मिकों की कुल संख्या:</span>
+                        <div class="input-box" style="display:flex; gap:10px; align-items:center;">
+                            <small>कुल:</small><span class="val-box" style="width:70px;" th:text="${report.totalPersonnel}"></span>
+                            <small>अधिकारी:</small><span class="val-box" style="width:70px;" th:text="${report.totalOfficers}"></span>
+                            <small>कर्मचारी:</small><span class="val-box" style="width:70px;" th:text="${report.totalEmployees}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Point 1: Rule 10(4) -->
+                <div class="form-group" style="align-items:flex-start;">
+                    <span class="label">1. क्या आपका कार्यालय राजभाषा नियम 10(4) के अधीन अधिसूचित है। यदि हाँ तो अधिसूचना की तारीख सहित ब्यौरा दें।</span>
+                    <span class="input-box">
+                        <span class="val-box mb-2" th:text="${report.isNotifiedUnderRule10_4}"></span>
+                        <span class="val-box text-start" style="min-height: 50px;" th:text="${report.notificationDetails}"></span>
+                    </span>
+                </div>
+
+                <!-- Point 2: Rule 8(4) -->
+                <div class="form-group" style="align-items:flex-start;">
+                    <span class="label">2. क्या वित्त वर्ष <span th:text="${report.evaluationYear != null ? report.evaluationYear.year + '-' + #strings.substring(report.evaluationYear.plusYears(1).year, 2, 4) : '2024-25'}"></span> के लिए कार्यालय प्रमुख के हस्ताक्षर से नियम 8(4) के तहत कार्मिकों के व्यक्तिशः आदेश जारी किये गए हैं। यदि हाँ तो आदेश की प्रति संलग्न करें।</span>
+                    <span class="input-box">
+                        <span class="val-box" th:text="${report.areOrdersIssuedUnderRule8_4}"></span>
+                    </span>
+                </div>
+
+                <!-- Point 3: Training -->
+                <div class="section-title">3. प्रशिक्षण / Training</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align:left; width:30%;">प्रशिक्षण</th>
+                            <th>कुल कार्मिक संख्या</th>
+                            <th>प्रशिक्षित कार्मिक</th>
+                            <th>शेष कार्मिक</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align:left;">भाषा</td>
+                            <td><span class="val-box" th:text="${report.languageTotal}"></span></td>
+                            <td><span class="val-box" th:text="${report.languageTrained}"></span></td>
+                            <td><span class="val-box" th:text="${report.languageRemaining}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left;">आशुलिपि</td>
+                            <td><span class="val-box" th:text="${report.stenoTotal}"></span></td>
+                            <td><span class="val-box" th:text="${report.stenoTrained}"></span></td>
+                            <td><span class="val-box" th:text="${report.stenoRemaining}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left;">टंकण</td>
+                            <td><span class="val-box" th:text="${report.typingTotal}"></span></td>
+                            <td><span class="val-box" th:text="${report.typingTrained}"></span></td>
+                            <td><span class="val-box" th:text="${report.typingRemaining}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="requirement-bullet">• भाषा प्रशिक्षण सभी अधिकारियों/कर्मचारियों के लिए अनिवार्य है।</div>
+                <div class="requirement-bullet">• अंग्रेजी आशुलिपिकों के लिए हिंदी आशुलिपि प्रशिक्षण अनिवार्य है।</div>
+                <div class="requirement-bullet">• सहायक/टंकक/लिपिक/एमटीएस के लिए हिंदी टंकण प्रशिक्षण अनिवार्य है।</div>
+
+                <!-- Point 4: Section 3(3) Documents -->
+                <div class="section-title">4. राजभाषा अधिनियम 1963 की धारा 3(3) के अंतर्गत जारी कागजातों की स्थिति*</div>
+                <div class="form-group">
+                    <span class="label">(क) जारी कागजात की कुल संख्या:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.issuedTotalDoc}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ख) इनमें से केवल अंग्रेजी में जारी किये गये कागजात:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.issuedEnglishOnlyDoc}"></span></span>
+                </div>
+                <p class="note" style="margin-top:10px;">*(इनमें सामान्य आदेश, ज्ञापन, संकल्प, अधिसूचनाएं, नियम, करार, संविदा, टेंडर नोटिस, संसदीय प्रश्न, प्रेस विज्ञप्ति, प्रशासनिक रिपोर्टे, आदि शामिल हैं।)</p>
+
+                <!-- Point 5: Hindi Letters -->
+                <div class="section-title">5. हिंदी में प्राप्त पत्रों की स्थिति (राजभाषा नियम-5)</div>
+                <div class="form-group">
+                    <span class="label">(क) हिंदी में प्राप्त कुल पत्रों की संख्या:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.hindiLetterReceived}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ख) इनमें से कितनों के उत्तर हिंदी में दिए गए:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.hindiLetterRepliedInHindi}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(ग) इनमें से कितनों के उत्तर अंग्रेजी में दिए गए:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.hindiLetterRepliedInEnglish}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">(घ) इनमें से कितनों के उत्तर दिये जाने अपेक्षित नहीं थे:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.hindiLetterNotRequiredToReply}"></span></span>
+                </div>
+
+                <!-- Point 6: English Letters -->
+                <div class="section-title">6. अंग्रेजी में प्राप्त पत्रों के उत्तर हिंदी में दिए जाने की स्थिति
+                    <span style="font-size:0.82em; font-weight:normal;">(केवल ‘क’ एवं 'ख' क्षेत्र में स्थित कार्यालयों के लिए)</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align:left; width:25%;">विवरण</th>
+                            <th>अंग्रेजी में प्राप्त पत्रों की संख्या<br><small>(1)</small></th>
+                            <th>इनमें से कितनों के उत्तर हिंदी में दिए गए<br><small>(2)</small></th>
+                            <th>इनमें कितनों के उत्तर अंग्रेजी में दिए गए<br><small>(3)</small></th>
+                            <th>इनमें से कितनों के उत्तर दिए जाने अपेक्षित नहीं थे<br><small>(4)</small></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align:left;">‘क’ क्षेत्र से</td>
+                            <td><span class="val-box" th:text="${report.englishLetterReceivedRegA}"></span></td>
+                            <td><span class="val-box" th:text="${report.englishLetterRepliedInHindiRegA}"></span></td>
+                            <td><span class="val-box" th:text="${report.englishLetterRepliedInEnglishRegA}"></span></td>
+                            <td><span class="val-box" th:text="${report.englishLetterNotReqToReplyRegA}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left;">‘ख’ क्षेत्र से</td>
+                            <td><span class="val-box" th:text="${report.englishLetterReceivedRegB}"></span></td>
+                            <td><span class="val-box" th:text="${report.englishLetterRepliedInHindiRegB}"></span></td>
+                            <td><span class="val-box" th:text="${report.englishLetterRepliedInEnglishRegB}"></span></td>
+                            <td><span class="val-box" th:text="${report.englishLetterNotReqToReplyRegB}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Point 7: Correspondence Sent -->
+                <div class="section-title">7. भेजे गये कुल पत्रों का ब्यौरा (मूल पत्राचार):</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align:left; width:30%;">कहाँ को / Destination</th>
+                            <th>हिंदी/द्विभाषी में</th>
+                            <th>केवल अंग्रेजी में</th>
+                            <th>भेजे गए पत्रों की कुल संख्या</th>
+                            <th>हिंदी/द्विभाषी में भेजे गए पत्रों का प्रतिशत</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align:left;">‘क’ क्षेत्र को</td>
+                            <td><span class="val-box" th:text="${report.sentHindiBilingualRegA}"></span></td>
+                            <td><span class="val-box" th:text="${report.sentEnglishOnlyRegA}"></span></td>
+                            <td><span class="val-box" th:text="${report.sentTotalRegA}"></span></td>
+                            <td><span class="val-box" th:text="${report.sentHindiPercentageRegA}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left;">‘ख’ क्षेत्र को</td>
+                            <td><span class="val-box" th:text="${report.sentHindiBilingualRegB}"></span></td>
+                            <td><span class="val-box" th:text="${report.sentEnglishOnlyRegB}"></span></td>
+                            <td><span class="val-box" th:text="${report.sentTotalRegB}"></span></td>
+                            <td><span class="val-box" th:text="${report.sentHindiPercentageRegB}"></span></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left;">‘ग’ क्षेत्र को</td>
+                            <td><span class="val-box" th:text="${report.sentHindiBilingualRegC}"></span></td>
+                            <td><span class="val-box" th:text="${report.sentEnglishOnlyRegC}"></span></td>
+                            <td><span class="val-box" th:text="${report.sentTotalRegC}"></span></td>
+                            <td><span class="val-box" th:text="${report.sentHindiPercentageRegC}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Point 8: Noting on Files -->
+                <div class="section-title">8. फाइलों पर हिंदी में कार्य (01/04/<span th:text="${report.evaluationYear != null ? report.evaluationYear.year : '2024'}"></span> से 31/03/<span th:text="${report.evaluationYear != null ? report.evaluationYear.plusYears(1).year : '2025'}"></span>) के दौरान फाइलों पर लिखी गई टिप्पणियां)</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>कुल (Total)</th>
+                            <th>हिंदी में (Hindi)</th>
+                            <th>अंग्रेजी में (English)</th>
+                            <th>टिप्पणियों का प्रतिशत (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="val-box" th:text="${report.totalNoting}"></span></td>
+                            <td><span class="val-box" th:text="${report.hindiNoting}"></span></td>
+                            <td><span class="val-box" th:text="${report.englishNoting}"></span></td>
+                            <td><span class="val-box" th:text="${report.hindiNotingPercentage}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Point 9: OLIC Meetings -->
+                <div class="section-title">9. दिनांक 01/04/<span th:text="${report.evaluationYear != null ? report.evaluationYear.year : '2024'}"></span> से दिनांक 31/03/<span th:text="${report.evaluationYear != null ? report.evaluationYear.plusYears(1).year : '2025'}"></span> तक राजभाषा कार्यान्वयन समिति की आयोजित विभागीय बैठकों की कुल संख्या: 04</div>
+                <div class="form-group">
+                    <span class="label">कृपया तारीखों का उल्लेख करें:</span>
+                    <span class="input-box">
+                        <span class="val-box text-start" th:text="${report.olicMeetingDates}"></span>
+                    </span>
+                </div>
+
+                <!-- Point 10: Workshops -->
+                <div class="section-title">10. वित्त वर्ष <span th:text="${report.evaluationYear != null ? report.evaluationYear.year + '-' + #strings.substring(report.evaluationYear.plusYears(1).year, 2, 4) : '2024-25'}"></span> के दौरान आयोजित हिंदी कार्यशालाओं के विषय में समेकित जानकारी</div>
+                <div class="form-group">
+                    <span class="label">क. कार्यशालाओं की कुल संख्या:</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.totalWorkshopsOrganized}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">ख. प्रशिक्षार्थियों की कुल संख्या:</span>
+                    <div class="input-box" style="display:flex; gap:10px; align-items:center;">
+                        <small>अधिकारी:</small><span class="val-box" style="flex:1;" th:text="${report.workshopTrainedOfficers}"></span>
+                        <small>कर्मचारी:</small><span class="val-box" style="flex:1;" th:text="${report.workshopTrainedEmployees}"></span>
+                    </div>
+                </div>
+
+                <!-- Point 11: Computers -->
+                <div class="section-title">11. कम्प्यूटर/लैपटाप से संबंधित विवरण</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>कुल संख्या (1)</th>
+                            <th>द्विभाषी (2)</th>
+                            <th>केवल अंग्रेजी में (3)</th>
+                            <th>यूनिकोड समर्थित (4)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="val-box" th:text="${report.computersTotal}"></span></td>
+                            <td><span class="val-box" th:text="${report.computersBilingual}"></span></td>
+                            <td><span class="val-box" th:text="${report.computersEnglishOnly}"></span></td>
+                            <td><span class="val-box" th:text="${report.computersUnicode}"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Point 12: Library -->
+                <div class="section-title">12. पुस्तकालय संबंधी सूचना</div>
+                <div class="form-group">
+                    <span class="label">क. क्या आपके कार्यालय में हिंदी पुस्तकालय हैं?</span>
+                    <span class="input-box">
+                        <span class="val-box" th:text="${report.hasHindiLibrary}"></span>
+                    </span>
+                </div>
+                <div class="form-group">
+                    <span class="label">ख. वर्ष के दौरान कुल कितनी राशि की पुस्तकें खरीदी गईं?</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.totalBookExpenditure}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">ग. वर्ष के दौरान कुल कितनी राशि की हिंदी पुस्तकें खरीदी गईं?</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.hindiBookExpenditure}"></span></span>
+                </div>
+
+                <!-- Point 13: Hindi Diwas -->
+                <div class="section-title">13. 14 सितंबर, <span th:text="${report.evaluationYear != null ? report.evaluationYear.year : '2024'}"></span> हिंदी दिवस/सप्ताह/पखवाड़ा के दौरान -</div>
+                <div class="form-group">
+                    <span class="label">क. कितनी प्रतियोगिताएं आयोजित की गई?</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.totalCompetitionsOrganized}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">ख. इन प्रतियोगिताओं में कुल कितने प्रतिभागियों ने भाग लिया?</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.totalParticipants}"></span></span>
+                </div>
+                <div class="form-group">
+                    <span class="label">ग. पुरस्कार पर कितनी राशि खर्च की गई?</span>
+                    <span class="input-box"><span class="val-box" th:text="${report.prizeExpenditure}"></span></span>
+                </div>
+
+                <!-- Point 14: Magazine -->
+                <div class="section-title">14. पत्रिका प्रकाशन</div>
+                <div class="form-group" style="align-items:flex-start;">
+                    <span class="label">क. क्या हिंदी पत्रिका/ई-पत्रिका प्रकाशित की गई? यदि हां तो नाम बताएं।</span>
+                    <span class="input-box">
+                        <span class="val-box mb-2" th:text="${report.isHindiMagazinePublished}"></span>
+                        <span class="val-box text-start" th:text="${report.magazineName}"></span>
+                    </span>
+                </div>
+
+                <!-- Point 15: TOLIC Meeting Attendance -->
+                <div class="section-title">15. नराकास, अहमदाबाद की पिछली दो बैठकों में कार्यालय प्रमुख की उपस्थिति</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align:left;">बैठक विवरण (दिनांक/विषय)</th>
+                            <th>उपस्थिति (हां/नहीं)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align:left;"><span class="val-box text-start" th:text="${report.tolicMeeting1Date}"></span></td>
+                            <td>
+                                <span class="val-box" th:text="${report.tolicMeeting1Attended ? 'हाँ' : 'नहीं'}"></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left;"><span class="val-box text-start" th:text="${report.tolicMeeting2Date}"></span></td>
+                            <td>
+                                <span class="val-box" th:text="${report.tolicMeeting2Attended ? 'हाँ' : 'नहीं'}"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Point 16: Checkpoints -->
+                <div class="section-title">16. राजभाषा कार्यान्वयन हेतु जांच-बिन्दु</div>
+                <div class="form-group" style="align-items:flex-start;">
+                    <span class="label">क्या जांच-बिन्दु प्रस्थापित किए गए हैं? यदि हां तो ब्यौरा दें।</span>
+                    <span class="input-box">
+                        <span class="val-box mb-2" th:text="${report.areCheckpointsEstablished}"></span>
+                        <span class="val-box text-start" style="min-height: 50px;" th:text="${report.checkpointDetails}"></span>
+                    </span>
+                </div>
+
+                <!-- Point 17: Special Achievements -->
+                <div class="section-title">17. विशेष आयोजन/उपलब्धि</div>
+                <div class="form-group" style="align-items:flex-start;">
+                    <span class="label">राजभाषा प्रगति विषयक अन्य कोई गतिविधि या नराकास स्तरीय उपलब्धि:</span>
+                    <span class="input-box">
+                        <span class="val-box text-start" style="min-height: 80px; white-space: pre-wrap;" th:text="${report.specialAchievements}"></span>
+                    </span>
+                </div>
+
+                <!-- Submission & Signature -->
+                <div class="footer">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                        <div style="flex:1;">
+                            <div class="form-group" style="border-bottom:none;">
+                                <span class="label" style="flex:none; width:100px;">तारीख / Date:</span>
+                                <span class="val-box" style="width:150px;" th:text="${report.submissionDate}"></span>
+                            </div>
+                            <div class="form-group" style="border-bottom:none;">
+                                <span class="label" style="flex:none; width:100px;">स्‍थान / Place:</span>
+                                <span class="val-box" style="width:150px;" th:text="${report.submissionPlace}"></span>
+                            </div>
+                        </div>
+                        <div style="text-align: right; flex:1; margin-top: 60px;">
+                            <p style="margin-bottom:5px;">कार्यालय प्रमुख/कार्यालयाध्यक्ष के हस्ताक्षर</p>
+                            <p style="font-weight:bold; margin-bottom:0;">नाम व पदनाम की मोहर सहित</p>
+                            <p style="color:#2b6cb0; font-weight:bold; font-size:1.1em; margin-top:10px;">एन. एम. देसाई/ N.M. Desai</p>
+                            <p style="color:#4a5568; margin-bottom:0;">निदेशक/ Director, सैक</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="submit-area no-print">
+                    <button type="button" class="btn btn-print" onclick="window.print()">रिपोर्ट प्रिंट करें / Print Report</button>
+                    <a th:href="@{/report/admin/dava-reports}" class="btn" style="background: #718096;">वापस सूची पर जाएं / Back to List</a>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

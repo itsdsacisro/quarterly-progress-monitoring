@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="hi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${reportTitle}">Monthly TOLIC QPR Report</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: "Nirmala UI", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
+        .report-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: .75rem;
+        }
+        table {
+            font-size: 0.85rem;
+        }
+        .table th {
+            vertical-align: middle;
+            text-align: center;
+        }
+        @media print {
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container my-4">
+
+    <!-- Print Button -->
+    <div class="text-end mb-3 no-print">
+        <button class="btn btn-primary btn-sm" onclick="window.print()">🖨 Print</button>
+    </div>
+
+    <!-- Header -->
+    <div class="text-center mb-4">
+        <div class="report-title" th:text="${committeeName}">
+            नगर राजभाषा कार्यान्वयन समिति, अहमदाबाद
+        </div>
+        <div class="fw-semibold" th:text="${reportSubTitle}">
+            राजभाषा हिंदी के प्रगामी प्रयोग से संबंधित तिमाही प्रगति रिपोर्ट
+        </div>
+        <div class="fw-bold" th:text="${reportPeriod}">
+            01.04.2024 – 30.09.2024
+        </div>
+    </div>
+
+    <!-- Office Details -->
+    <table class="table table-bordered mb-4">
+        <tbody>
+        <tr>
+            <th style="width:35%">कार्यालय का नाम एवं पता</th>
+            <td th:text="${office.name}">Office Name</td>
+        </tr>
+        <tr>
+            <th>कार्यालय प्रमुख का नाम व पदनाम</th>
+            <td th:text="${office.head}">Head</td>
+        </tr>
+        <tr>
+            <th>कार्यालय प्रमुख दूरभाष</th>
+            <td th:text="${office.phone}">Phone</td>
+        </tr>
+        <tr>
+            <th>हिंदी अधिकारी दूरभाष</th>
+            <td th:text="${office.hindiOfficerPhone}">Hindi Officer</td>
+        </tr>
+        <tr>
+            <th>ई-मेल</th>
+            <td th:text="${office.email}">Email</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Employees Summary -->
+    <table class="table table-bordered mb-4 text-center">
+        <thead class="table-light">
+        <tr>
+            <th rowspan="2">विवरण</th>
+            <th colspan="3">कुल संख्या</th>
+        </tr>
+        <tr>
+            <th>अधिकारी</th>
+            <th>कर्मचारी</th>
+            <th>कुल</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td class="text-start">कर्मचारियों की कुल संख्या</td>
+            <td th:text="${employee.totalOfficers}">0</td>
+            <td th:text="${employee.totalStaff}">0</td>
+            <td th:text="${employee.grandTotal}">0</td>
+        </tr>
+        <tr class="text-danger">
+            <td class="text-start">हिंदी में प्रशिक्षित / अर्हता प्राप्त</td>
+            <td th:text="${employee.hindiTrainedOfficers}">0</td>
+            <td th:text="${employee.hindiTrainedStaff}">0</td>
+            <td th:text="${employee.hindiTrainedTotal}">0</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Section 1 -->
+    <div class="section-title">
+        1. राजभाषा अधिनियम 1963 की धारा 3(3)
+    </div>
+
+    <table class="table table-bordered mb-4">
+        <tbody>
+        <tr>
+            <th style="width:10%">(क)</th>
+            <td th:text="${section1.totalDocs}">0</td>
+        </tr>
+        <tr>
+            <th>(ख)</th>
+            <td th:text="${section1.englishOnly}">0</td>
+        </tr>
+        <tr>
+            <th>(ग)</th>
+            <td th:text="${section1.hindiOnly}">0</td>
+        </tr>
+        <tr>
+            <th>(घ)</th>
+            <td th:text="${section1.bilingual}">0</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Section 2 -->
+    <div class="section-title">
+        2. अंग्रेजी में प्राप्त पत्रों का हिंदी में निराकरण
+    </div>
+
+    <table class="table table-bordered mb-4 text-center">
+        <thead class="table-light">
+        <tr>
+            <th rowspan="2">क्र.</th>
+            <th colspan="2">क्षेत्र ‘क’</th>
+            <th colspan="2">क्षेत्र ‘ख’</th>
+        </tr>
+        <tr>
+            <th>विवरण</th>
+            <th>संख्या</th>
+            <th>विवरण</th>
+            <th>संख्या</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row : ${section2}">
+            <td th:text="${row.code}">2.1</td>
+            <td th:text="${row.regionADesc}">Desc</td>
+            <td th:text="${row.regionACount}">0</td>
+            <td th:text="${row.regionBDesc}">Desc</td>
+            <td th:text="${row.regionBCount}">0</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Section 3 -->
+    <div class="section-title">
+        3. मूल रूप से भेजे गए पत्रों का विवरण
+    </div>
+
+    <table class="table table-bordered text-center">
+        <thead class="table-light">
+        <tr>
+            <th rowspan="2">क्र.</th>
+            <th colspan="2">क्षेत्र ‘क’</th>
+            <th colspan="2">क्षेत्र ‘ख’</th>
+            <th colspan="2">क्षेत्र ‘ग’</th>
+        </tr>
+        <tr>
+            <th>विवरण</th><th>संख्या</th>
+            <th>विवरण</th><th>संख्या</th>
+            <th>विवरण</th><th>संख्या</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row : ${section3}">
+            <td th:text="${row.code}">3.1</td>
+            <td th:text="${row.regionADesc}"></td>
+            <td th:text="${row.regionACount}"></td>
+            <td th:text="${row.regionBDesc}"></td>
+            <td th:text="${row.regionBCount}"></td>
+            <td th:text="${row.regionCDesc}"></td>
+            <td th:text="${row.regionCCount}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

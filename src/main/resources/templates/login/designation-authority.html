@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{header :: headerFragment(title='Designation Authority')}">
+</head>
+
+<body>
+    <div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+    <div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+    <main id="main" class="main">
+        <div class="pagetitle">
+            <h1>Designation Authority Management</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/admin/quarterly-progress/list}">Home</a></li>
+                    <li class="breadcrumb-item active">Designation Authority</li>
+                </ol>
+            </nav>
+        </div>
+
+        <section class="section">
+
+            <!-- Alerts -->
+            <div class="mb-3">
+                <div th:if="${alertDanger}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-x-octagon me-2"></i>
+                    <span th:text="${alertDanger}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${alertSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle me-2"></i>
+                    <span th:text="${alertSuccess}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${alertWarning}" class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <span th:text="${alertWarning}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <ul class="nav nav-tabs mb-4" id="authorityTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="functional-tab" data-bs-toggle="tab"
+                        data-bs-target="#functional-panel" type="button" role="tab" aria-controls="functional-panel"
+                        aria-selected="true">
+                        <i class="bi bi-person-badge me-2"></i>Functional Designation Authority
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="designation-tab" data-bs-toggle="tab"
+                        data-bs-target="#designation-panel" type="button" role="tab" aria-controls="designation-panel"
+                        aria-selected="false">
+                        <i class="bi bi-card-list me-2"></i>Designation Authority
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="authorityTabsContent">
+
+                <!-- ============================= -->
+                <!-- TAB 1: Functional Designation -->
+                <!-- ============================= -->
+                <div class="tab-pane fade show active" id="functional-panel" role="tabpanel"
+                    aria-labelledby="functional-tab">
+
+                    <div class="row g-4">
+
+                        <!-- Assign Form -->
+                        <div class="col-lg-5">
+                            <div class="card h-100">
+                                <div class="card-body pt-3">
+                                    <h5 class="card-title">
+                                        <i class="bi bi-shield-plus me-2 text-primary"></i>Assign Authority to
+                                        Functional Designation
+                                    </h5>
+                                    <p class="text-muted small">Select a functional designation and assign an authority
+                                        role to it. Users whose functional designation matches will automatically
+                                        inherit this authority.</p>
+
+                                    <form th:action="@{/users/superadmin/designation-authority/assign}" method="post"
+                                        id="assignFuncForm" novalidate>
+
+                                        <!-- Functional Designation -->
+                                        <div class="mb-3">
+                                            <label for="fd-designation" class="form-label fw-semibold">
+                                                Functional Designation <span class="text-danger">*</span>
+                                            </label>
+                                            <select id="fd-designation" name="designation" class="form-select" required>
+                                                <option value="">-- Select Functional Designation --</option>
+                                                <option th:each="fd : ${functionalDesignations}" th:value="${fd}"
+                                                    th:text="${fd}"></option>
+                                            </select>
+                                            <div class="invalid-feedback">Please select a functional designation.</div>
+                                        </div>
+
+                                        <!-- Authority -->
+                                        <div class="mb-4">
+                                            <label for="fd-authorityName" class="form-label fw-semibold">
+                                                Authority <span class="text-danger">*</span>
+                                            </label>
+                                            <select id="fd-authorityName" name="authorityName" class="form-select"
+                                                required>
+                                                <option value="">-- Select Authority --</option>
+                                                <option th:each="auth : ${allAuthorities}" th:value="${auth.name}"
+                                                    th:text="${auth.name + (auth.description != null ? ' — ' + auth.description : '')}">
+                                                </option>
+                                            </select>
+                                            <div class="invalid-feedback">Please select an authority.</div>
+                                        </div>
+
+                                        <button type="submit" id="assignFuncBtn" class="btn btn-primary w-100">
+                                            <i class="bi bi-shield-check me-2"></i>Assign Authority
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Existing Mappings Table -->
+                        <div class="col-lg-7">
+                            <div class="card">
+                                <div class="card-body pt-3">
+                                    <h5 class="card-title">
+                                        <i class="bi bi-table me-2 text-success"></i>Current Functional
+                                        Designation–Authority Mappings
+                                    </h5>
+
+                                    <div th:if="${#lists.isEmpty(existingMappings)}"
+                                        class="text-center py-4 text-muted">
+                                        <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                                        No functional designation authority mappings configured yet.
+                                    </div>
+
+                                    <div th:if="${!#lists.isEmpty(existingMappings)}" class="table-responsive">
+                                        <table class="table table-hover table-bordered align-middle"
+                                            id="funcMappingsTable">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Functional Designation</th>
+                                                    <th>Authority</th>
+                                                    <th>Description</th>
+                                                    <th class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr th:each="mapping, iter : ${existingMappings}">
+                                                    <td th:text="${iter.count}" class="text-muted small"></td>
+                                                    <td>
+                                                        <span class="badge bg-light text-dark border fw-normal"
+                                                            th:text="${mapping.designation}"></span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-primary"
+                                                            th:text="${mapping.authority.name}"></span>
+                                                    </td>
+                                                    <td class="text-muted small"
+                                                        th:text="${mapping.authority.description != null ? mapping.authority.description : '—'}">
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <form
+                                                            th:action="@{/users/superadmin/designation-authority/remove}"
+                                                            method="post"
+                                                            onsubmit="return confirmRemove(this, 'functional designation')">
+                                                            <input type="hidden" name="designation"
+                                                                th:value="${mapping.designation}" />
+                                                            <input type="hidden" name="authorityName"
+                                                                th:value="${mapping.authority.name}" />
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                                title="Remove this mapping">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div th:if="${!#lists.isEmpty(existingMappings)}" class="mt-2">
+                                        <input type="text" id="funcTableSearch" class="form-control form-control-sm"
+                                            placeholder="Filter by functional designation or authority..."
+                                            oninput="filterTable('funcMappingsTable', this.value)" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div><!-- end .row -->
+                </div><!-- end TAB 1 -->
+
+                <!-- ========================= -->
+                <!-- TAB 2: Designation        -->
+                <!-- ========================= -->
+                <div class="tab-pane fade" id="designation-panel" role="tabpanel" aria-labelledby="designation-tab">
+
+                    <div class="row g-4">
+
+                        <!-- Assign Form -->
+                        <div class="col-lg-5">
+                            <div class="card h-100">
+                                <div class="card-body pt-3">
+                                    <h5 class="card-title">
+                                        <i class="bi bi-shield-plus me-2 text-info"></i>Assign Authority to Designation
+                                    </h5>
+                                    <p class="text-muted small">Select a designation and assign an authority role to
+                                        it. Users whose designation matches will automatically inherit this authority.
+                                    </p>
+
+                                    <form th:action="@{/users/superadmin/designation-authority/assign-desg}"
+                                        method="post" id="assignDesgForm" novalidate>
+
+                                        <!-- Designation -->
+                                        <div class="mb-3">
+                                            <label for="desg-designation" class="form-label fw-semibold">
+                                                Designation <span class="text-danger">*</span>
+                                            </label>
+                                            <select id="desg-designation" name="designation" class="form-select"
+                                                required>
+                                                <option value="">-- Select Designation --</option>
+                                                <option th:each="d : ${designations}" th:value="${d}" th:text="${d}">
+                                                </option>
+                                            </select>
+                                            <div class="invalid-feedback">Please select a designation.</div>
+                                        </div>
+
+                                        <!-- Authority -->
+                                        <div class="mb-4">
+                                            <label for="desg-authorityName" class="form-label fw-semibold">
+                                                Authority <span class="text-danger">*</span>
+                                            </label>
+                                            <select id="desg-authorityName" name="authorityName" class="form-select"
+                                                required>
+                                                <option value="">-- Select Authority --</option>
+                                                <option th:each="auth : ${allAuthorities}" th:value="${auth.name}"
+                                                    th:text="${auth.name + (auth.description != null ? ' — ' + auth.description : '')}">
+                                                </option>
+                                            </select>
+                                            <div class="invalid-feedback">Please select an authority.</div>
+                                        </div>
+
+                                        <button type="submit" id="assignDesgBtn" class="btn btn-info text-white w-100">
+                                            <i class="bi bi-shield-check me-2"></i>Assign Authority
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Existing Designation Mappings Table -->
+                        <div class="col-lg-7">
+                            <div class="card">
+                                <div class="card-body pt-3">
+                                    <h5 class="card-title">
+                                        <i class="bi bi-table me-2 text-info"></i>Current Designation–Authority Mappings
+                                    </h5>
+
+                                    <div th:if="${#lists.isEmpty(designationMappings)}"
+                                        class="text-center py-4 text-muted">
+                                        <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                                        No designation authority mappings configured yet.
+                                    </div>
+
+                                    <div th:if="${!#lists.isEmpty(designationMappings)}" class="table-responsive">
+                                        <table class="table table-hover table-bordered align-middle"
+                                            id="desgMappingsTable">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Designation</th>
+                                                    <th>Authority</th>
+                                                    <th>Description</th>
+                                                    <th class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr th:each="mapping, iter : ${designationMappings}">
+                                                    <td th:text="${iter.count}" class="text-muted small"></td>
+                                                    <td>
+                                                        <span class="badge bg-light text-dark border fw-normal"
+                                                            th:text="${mapping.designation}"></span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-info text-white"
+                                                            th:text="${mapping.authority.name}"></span>
+                                                    </td>
+                                                    <td class="text-muted small"
+                                                        th:text="${mapping.authority.description != null ? mapping.authority.description : '—'}">
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <form
+                                                            th:action="@{/users/superadmin/designation-authority/remove-desg}"
+                                                            method="post"
+                                                            onsubmit="return confirmRemove(this, 'designation')">
+                                                            <input type="hidden" name="designation"
+                                                                th:value="${mapping.designation}" />
+                                                            <input type="hidden" name="authorityName"
+                                                                th:value="${mapping.authority.name}" />
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                                title="Remove this mapping">
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div th:if="${!#lists.isEmpty(designationMappings)}" class="mt-2">
+                                        <input type="text" id="desgTableSearch" class="form-control form-control-sm"
+                                            placeholder="Filter by designation or authority..."
+                                            oninput="filterTable('desgMappingsTable', this.value)" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div><!-- end .row -->
+                </div><!-- end TAB 2 -->
+
+            </div><!-- end .tab-content -->
+        </section>
+    </main>
+
+    <script>
+        // Bootstrap form validation — Functional Designation form
+        document.getElementById('assignFuncForm').addEventListener('submit', function (e) {
+            if (!this.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            this.classList.add('was-validated');
+        });
+
+        // Bootstrap form validation — Designation form
+        document.getElementById('assignDesgForm').addEventListener('submit', function (e) {
+            if (!this.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            this.classList.add('was-validated');
+        });
+
+        // Confirm before removing
+        function confirmRemove(form, label) {
+            const designation = form.querySelector('[name="designation"]').value;
+            const authority = form.querySelector('[name="authorityName"]').value;
+            return confirm('Remove authority "' + authority + '" from ' + label + ' "' + designation + '"?');
+        }
+
+        // Live filter for any table
+        function filterTable(tableId, query) {
+            const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+            const q = query.toLowerCase();
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(q) ? '' : 'none';
+            });
+        }
+
+        // Restore active tab after redirect (using sessionStorage)
+        (function () {
+            const savedTab = sessionStorage.getItem('activeAuthorityTab');
+            if (savedTab) {
+                const tab = document.querySelector('[data-bs-target="' + savedTab + '"]');
+                if (tab) {
+                    const bsTab = new bootstrap.Tab(tab);
+                    bsTab.show();
+                }
+            }
+            document.querySelectorAll('#authorityTabs .nav-link').forEach(function (tabEl) {
+                tabEl.addEventListener('shown.bs.tab', function (e) {
+                    sessionStorage.setItem('activeAuthorityTab', e.target.getAttribute('data-bs-target'));
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{header :: headerFragment(title='Manage Authorities')}">
+</head>
+
+<body>
+    <div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+    <div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+    <main id="main" class="main">
+        <div class="pagetitle">
+            <h1>Authority Management</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/admin/quarterly-progress/list}">Home</a></li>
+                    <li class="breadcrumb-item active">Manage Authorities</li>
+                </ol>
+            </nav>
+        </div>
+
+        <section class="section">
+
+            <!-- Alerts -->
+            <div class="mb-3">
+                <div th:if="${alertDanger}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-x-octagon me-2"></i>
+                    <span th:text="${alertDanger}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${alertSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle me-2"></i>
+                    <span th:text="${alertSuccess}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${alertWarning}" class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <span th:text="${alertWarning}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+
+            <div class="row g-4">
+
+                <!-- ── Add Authority Card ── -->
+                <div class="col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body pt-3">
+                            <h5 class="card-title">
+                                <i class="bi bi-shield-plus me-2 text-primary"></i>Add New Authority
+                            </h5>
+                            <p class="text-muted small">
+                                Create a new authority role that can be assigned to users, designations, or functional
+                                designations.
+                            </p>
+
+                            <form th:action="@{/users/superadmin/authorities/add}" method="post" id="addAuthorityForm"
+                                novalidate>
+
+                                <div class="mb-3">
+                                    <label for="authName" class="form-label fw-semibold">
+                                        Authority Name <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" id="authName" name="name" class="form-control"
+                                        placeholder="e.g. REPORT_VIEWER" required
+                                        style="text-transform:uppercase"
+                                        oninput="this.value = this.value.toUpperCase()" />
+                                    <div class="invalid-feedback">Authority name is required.</div>
+                                    <div class="form-text">Use UPPERCASE letters. This is the authority key stored in
+                                        the database.</div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="authDescription" class="form-label fw-semibold">Description</label>
+                                    <textarea id="authDescription" name="description" class="form-control" rows="3"
+                                        placeholder="Short description of what this authority grants..."></textarea>
+                                </div>
+
+                                <button type="submit" id="addAuthorityBtn" class="btn btn-primary w-100">
+                                    <i class="bi bi-plus-circle me-2"></i>Add Authority
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── All Authorities Table ── -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body pt-3">
+                            <h5 class="card-title">
+                                <i class="bi bi-shield-lock me-2 text-success"></i>All Registered Authorities
+                            </h5>
+
+                            <!-- Empty state -->
+                            <div th:if="${#lists.isEmpty(authorities)}" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                                No authorities defined yet. Add one using the form on the left.
+                            </div>
+
+                            <!-- Table -->
+                            <div th:if="${!#lists.isEmpty(authorities)}" class="table-responsive">
+                                <div class="mb-2">
+                                    <input type="text" id="authoritySearch" class="form-control form-control-sm"
+                                        placeholder="Search authorities..."
+                                        oninput="filterAuthorityTable(this.value)" />
+                                </div>
+                                <table class="table table-hover table-bordered align-middle" id="authoritiesTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th style="width:40px">#</th>
+                                            <th>Authority Name</th>
+                                            <th>Description</th>
+                                            <th class="text-center" style="width:130px">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="auth, iter : ${authorities}" th:id="'row-' + ${auth.name}">
+                                            <!-- Serial number -->
+                                            <td class="text-muted small" th:text="${iter.count}"></td>
+
+                                            <!-- Name -->
+                                            <td>
+                                                <span class="badge bg-primary fs-6 fw-normal"
+                                                    th:text="${auth.name}"></span>
+                                            </td>
+
+                                            <!-- Description — inline-editable -->
+                                            <td>
+                                                <!-- View mode -->
+                                                <span th:id="'desc-view-' + ${auth.name}"
+                                                    class="text-muted small d-inline-block"
+                                                    th:text="${auth.description != null ? auth.description : '—'}"></span>
+
+                                                <!-- Edit mode (hidden by default) -->
+                                                <form th:id="'editForm-' + ${auth.name}"
+                                                    th:action="@{/users/superadmin/authorities/edit}" method="post"
+                                                    class="d-none d-flex gap-2 align-items-center">
+                                                    <input type="hidden" name="name" th:value="${auth.name}" />
+                                                    <input type="text" name="description" class="form-control form-control-sm"
+                                                        th:value="${auth.description}" placeholder="Description..." />
+                                                    <button type="submit" class="btn btn-sm btn-success" title="Save">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-secondary"
+                                                        title="Cancel"
+                                                        th:data-name="${auth.name}"
+                                                        onclick="cancelEdit(this.dataset.name)">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+
+                                            <!-- Actions -->
+                                            <td class="text-center">
+                                                <div class="d-flex gap-1 justify-content-center">
+                                                    <!-- Edit button -->
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                        title="Edit description"
+                                                        th:data-name="${auth.name}"
+                                                        onclick="startEdit(this.dataset.name)">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+
+                                                    <!-- Remove button -->
+                                                    <form th:action="@{/users/superadmin/authorities/remove}"
+                                                        method="post"
+                                                        th:data-name="${auth.name}"
+                                                        onsubmit="return confirmRemoveAuthority(this.dataset.name)">
+                                                        <input type="hidden" name="name" th:value="${auth.name}" />
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                            title="Delete this authority">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- end .row -->
+        </section>
+    </main>
+
+    <script>
+        // ── Form validation ──────────────────────────────────────────────────────
+        document.getElementById('addAuthorityForm').addEventListener('submit', function (e) {
+            if (!this.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            this.classList.add('was-validated');
+        });
+
+        // ── Confirm before delete ────────────────────────────────────────────────
+        function confirmRemoveAuthority(name) {
+            return confirm('Are you sure you want to remove authority "' + name + '"?\n\nThis will also unlink it from all users and designation mappings.');
+        }
+
+        // ── Inline edit helpers ──────────────────────────────────────────────────
+        function startEdit(name) {
+            document.getElementById('desc-view-' + name).classList.add('d-none');
+            document.getElementById('editForm-' + name).classList.remove('d-none');
+        }
+
+        function cancelEdit(name) {
+            document.getElementById('editForm-' + name).classList.add('d-none');
+            document.getElementById('desc-view-' + name).classList.remove('d-none');
+        }
+
+        // ── Live search filter ───────────────────────────────────────────────────
+        function filterAuthorityTable(query) {
+            const q = query.toLowerCase();
+            document.querySelectorAll('#authoritiesTable tbody tr').forEach(function (row) {
+                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+
+</html>

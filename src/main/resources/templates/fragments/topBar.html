@@ -1,0 +1,75 @@
+<div xmlns:th="http://www.thymeleaf.org">
+
+<!-- ======= Top Bar ======= -->
+<header id="header" class="header fixed-top d-flex align-items-center"
+    th:fragment="topBarFragment">
+
+	
+    <!-- Left: Logo -->
+    <div class="d-flex align-items-center justify-content-between">
+        <a th:href="@{/}" class="logo d-flex align-items-center">
+            <img th:src="@{/assets/logo/itsd.png}" class="img-fluid" alt="">
+            <span class="d-none d-lg-block ms-0">QPR</span>
+        </a>
+        <i class="bi bi-list toggle-sidebar-btn"></i>
+    </div>
+
+    <!-- SAC Logo -->
+    <div class="logo d-flex align-items-center" style="margin-left: 30px;">
+        <img th:src="@{/assets/logo/sac.png}" alt="">
+    </div>
+
+    <!-- Middle: Page Title -->
+    <div class="flex-grow-1 d-flex justify-content-center align-items-center" style="margin: 0;">
+        <h5 class="fw-bold text-primary mb-0">Quarterly Progress Monitoring</h5>
+    </div>
+
+    <!-- ISRO Logo -->
+    <div class="d-flex align-items-center" style="margin-right: 20px;">
+        <img th:src="@{/assets/logo/ISRO.svg}" alt="ISRO Logo" style="height: 40px;">
+    </div>
+
+    <!-- Right: Profile -->
+    <nav class="header-nav ms-auto">
+        <ul class="d-flex align-items-center">
+            <li class="nav-item dropdown pe-3">
+                <a class="nav-link nav-profile d-flex align-items-center pe-0 dropdown-toggle"
+                   href="#" data-bs-toggle="dropdown">
+                    <img th:src="@{/assets/img/user image.png}" alt="Profile"
+                         class="rounded-circle" style="width: 36px; height: 36px;">
+                    <span th:text="${#authentication.getPrincipal().getUsername()}"
+                          class="d-none d-md-block ps-2">
+                        Shraddha
+                    </span>
+                </a>
+                <!-- Profile Dropdown -->
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
+                    <li class="dropdown-header">
+                        <h6 sec:authentication="principal.fullName"></h6>
+                        <span sec:authentication="principal.authoritiesDescription"></span>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center"
+                           th:href="@{/changePassword}">
+                            <i class="bi bi-key"></i> <span>Change Password</span>
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form name="logoutForm" th:action="@{/logout}" method="post" hidden>
+                            <input type="submit" value="Sign Out" hidden>
+                        </form>
+                        <a class="dropdown-item d-flex align-items-center"
+                           href="javascript: document.logoutForm.submit()">
+                            <i class="bi bi-box-arrow-right"></i> <span>Sign Out</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+</header>
+<!-- End Top Bar -->
+
+</div>

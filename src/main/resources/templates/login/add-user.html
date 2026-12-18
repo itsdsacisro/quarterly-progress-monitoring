@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{header :: headerFragment(title='Add User')}">
+</head>
+
+<body>
+    <div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+    <div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+    <main id="main" class="main">
+        <div class="pagetitle">
+            <h1 th:text="${isEdit} ? 'Edit User' : 'Add New User'">Add New User</h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/admin/quarterly-progress/list}">Home</a></li>
+                    <li class="breadcrumb-item active">Add User</li>
+                </ol>
+            </nav>
+        </div>
+
+        <section class="section">
+            <!-- Alerts -->
+            <div class="mb-3">
+                <div th:if="${alertDanger}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <p class="mb-0" th:text="${alertDanger}"></p>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${alertSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <p class="mb-0" th:text="${alertSuccess}"></p>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+
+            <form th:action="@{/users/superadmin/add-user}" th:object="${user}" method="post" id="addUserForm"
+                novalidate>
+
+                <div class="row g-4">
+
+                    <!-- ===== Login Credentials ===== -->
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-body pt-3">
+                                <h5 class="card-title">Login Credentials</h5>
+
+                                <!-- Username -->
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Username <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" id="username" th:field="*{username}" class="form-control"
+                                        placeholder="e.g. john.doe" required th:readonly="${isEdit}"
+                                        th:classappend="${isEdit} ? 'bg-light' : ''"
+                                        onblur="if(!isEditMode) fetchUserProfile(this.value.trim())" />
+                                    <div class="invalid-feedback">Username is required.</div>
+                                    <div id="profileLookupStatus" class="mt-1" style="display:none;"></div>
+                                </div>
+
+                                <!-- Password -->
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Password
+                                        <span th:unless="${isEdit}" class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="password" id="password" th:field="*{password}" class="form-control"
+                                            placeholder="Enter password"
+                                            th:placeholder="${isEdit} ? 'Leave blank to keep current password' : 'Enter password'"
+                                            th:required="${!isEdit}" />
+                                        <button class="btn btn-outline-secondary" type="button"
+                                            onclick="togglePassword('password', this)">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text"
+                                        th:text="${isEdit} ? 'Leave blank to keep the existing password.' : 'Minimum 8 characters recommended.'">
+                                    </div>
+                                    <div class="invalid-feedback">Password is required.</div>
+                                </div>
+
+                                <!-- Confirm Password (hidden when editing) -->
+                                <div class="mb-3" th:unless="${isEdit}">
+                                    <label for="confirmPassword" class="form-label">Confirm Password <span
+                                            class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="password" id="confirmPassword" class="form-control"
+                                            placeholder="Re-enter password" required />
+                                        <button class="btn btn-outline-secondary" type="button"
+                                            onclick="togglePassword('confirmPassword', this)">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <div class="invalid-feedback" id="confirmPasswordError">Passwords must match.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Enabled -->
+                                <div class="mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="enabled" th:field="*{enabled}"
+                                        role="switch" />
+                                    <label class="form-check-label" for="enabled">Account Enabled</label>
+                                </div>
+
+                                <!-- Role / Authority (multi-select via checkboxes) -->
+                                <div class="mb-3" id="rolesGroup">
+                                    <label class="form-label">Role <span class="text-danger">*</span></label>
+                                    <div class="border rounded p-2" style="background:#f8f9fa;">
+                                        <div th:each="auth : ${allAuthorities}" class="form-check">
+                                            <input class="form-check-input role-checkbox" type="checkbox"
+                                                name="authorities" th:value="${auth.name}"
+                                                th:id="'role_' + ${auth.name}"
+                                                th:checked="${selectedAuthorityNames != null and selectedAuthorityNames.contains(auth.name)}" />
+                                            <label class="form-check-label" th:for="'role_' + ${auth.name}"
+                                                th:text="${auth.name}"></label>
+                                        </div>
+                                    </div>
+                                    <div class="text-danger small mt-1" id="roleError" style="display:none;">
+                                        Please select at least one role.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== Profile Information ===== -->
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-body pt-3">
+                                <h5 class="card-title">Profile Information</h5>
+
+                                <!-- Salutation + Full Name -->
+                                <div class="mb-3">
+                                    <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <select name="userProfile.salutation" class="form-select"
+                                            style="max-width: 130px;">
+                                            <option value="">Salutation</option>
+                                            <option value="SRI."
+                                                th:selected="${user.userProfile != null and user.userProfile.salutation == 'SRI.'}">
+                                                SRI.</option>
+                                            <option value="DR."
+                                                th:selected="${user.userProfile != null and user.userProfile.salutation == 'DR.'}">
+                                                DR.</option>
+                                            <option value="SMT."
+                                                th:selected="${user.userProfile != null and user.userProfile.salutation == 'SMT.'}">
+                                                SMT.</option>
+                                            <option value="KUM"
+                                                th:selected="${user.userProfile != null and user.userProfile.salutation == 'KUM'}">
+                                                KUM</option>
+                                            <option value="MS."
+                                                th:selected="${user.userProfile != null and user.userProfile.salutation == 'MS.'}">
+                                                MS.</option>
+                                            <option value="DR SMT"
+                                                th:selected="${user.userProfile != null and user.userProfile.salutation == 'DR SMT'}">
+                                                DR SMT</option>
+                                            <option value="DR KUM"
+                                                th:selected="${user.userProfile != null and user.userProfile.salutation == 'DR KUM'}">
+                                                DR KUM</option>
+                                        </select>
+                                        <input type="text" name="userProfile.fullName" class="form-control"
+                                            th:value="${user.userProfile != null ? user.userProfile.fullName : ''}"
+                                            placeholder="Full Name (English)" required />
+                                    </div>
+                                </div>
+
+                                <!-- Hindi Name -->
+                                <div class="mb-3">
+                                    <label for="hindiName" class="form-label">Full Name (Hindi)</label>
+                                    <input type="text" id="hindiName" name="userProfile.hindiName" class="form-control"
+                                        th:value="${user.userProfile != null ? user.userProfile.hindiName : ''}"
+                                        placeholder="पूरा नाम हिंदी में" />
+                                </div>
+
+                                <!-- Employee Code -->
+                                <div class="mb-3">
+                                    <label for="employeeCode" class="form-label">Employee Code</label>
+                                    <input type="text" id="employeeCode" name="userProfile.employeeCode"
+                                        th:value="${user.userProfile != null ? user.userProfile.employeeCode : ''}"
+                                        class="form-control" placeholder="e.g. EMP001" />
+                                </div>
+
+                                <!-- Gender -->
+                                <div class="mb-3">
+                                    <label for="gender" class="form-label">Gender</label>
+                                    <select id="gender" name="userProfile.gender" class="form-select">
+                                        <option value="">-- Select Gender --</option>
+                                        <option value="M"
+                                            th:selected="${user.userProfile != null and user.userProfile.gender == 'M'}">
+                                            M</option>
+                                        <option value="F"
+                                            th:selected="${user.userProfile != null and user.userProfile.gender == 'F'}">
+                                            F</option>
+                                    </select>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" id="email" name="userProfile.email" class="form-control"
+                                        th:value="${user.userProfile != null ? user.userProfile.email : ''}"
+                                        placeholder="user@example.com" />
+                                </div>
+
+                                <!-- Phone -->
+                                <div class="mb-3">
+                                    <label for="phoneNumber" class="form-label">Phone Number</label>
+                                    <input type="tel" id="phoneNumber" name="userProfile.phoneNumber"
+                                        th:value="${user.userProfile != null ? user.userProfile.phoneNumber : ''}"
+                                        class="form-control" placeholder="e.g. 9876543210" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== Designation & Division ===== -->
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body pt-3">
+                                <h5 class="card-title">Designation &amp; Division</h5>
+                                <div class="row g-3">
+
+                                    <!-- Designation -->
+                                    <div class="col-md-4">
+                                        <label for="designation" class="form-label">Designation</label>
+                                        <input type="text" id="designation" name="userProfile.designation"
+                                            th:value="${user.userProfile != null ? user.userProfile.designation : ''}"
+                                            class="form-control" placeholder="e.g. Assistant Manager" />
+                                    </div>
+
+                                    <!-- Functional Designation -->
+                                    <div class="col-md-4">
+                                        <label for="functionalDesignation" class="form-label">Functional
+                                            Designation</label>
+                                        <input type="text" id="functionalDesignation"
+                                            name="userProfile.functionalDesignation" class="form-control"
+                                            th:value="${user.userProfile != null ? user.userProfile.functionalDesignation : ''}"
+                                            placeholder="e.g. Hindi Officer" />
+                                    </div>
+
+                                    <!-- Centre -->
+                                    <div class="col-md-4">
+                                        <label for="centre" class="form-label">Centre</label>
+                                        <input type="text" id="centre" name="userProfile.centre" class="form-control"
+                                            th:value="${user.userProfile != null ? user.userProfile.centre : ''}"
+                                            placeholder="e.g. Ahmedabad" />
+                                    </div>
+
+                                    <!-- EGD -->
+                                    <div class="col-md-4">
+                                        <label for="egd" class="form-label">EGD / Division <span
+                                                class="text-danger">*</span></label>
+                                        <input type="text" id="egd" name="userProfile.egd" class="form-control"
+                                            th:value="${user.userProfile != null ? user.userProfile.egd : ''}" required>
+                                        <div class="invalid-feedback">Please provide an EGD.</div>
+                                    </div>
+
+                                    <!-- Division -->
+                                    <div class="col-md-4">
+                                        <label for="division" class="form-label">Division</label>
+                                        <input type="text" id="division" name="userProfile.division"
+                                            th:value="${user.userProfile != null ? user.userProfile.division : ''}"
+                                            class="form-control" placeholder="Division name" />
+                                    </div>
+
+                                    <!-- Division Group -->
+                                    <div class="col-md-4">
+                                        <label for="divisionGroup" class="form-label">Division Group</label>
+                                        <input type="text" id="divisionGroup" name="userProfile.divisionGroup"
+                                            th:value="${user.userProfile != null ? user.userProfile.divisionGroup : ''}"
+                                            class="form-control" placeholder="e.g. Group A" />
+                                    </div>
+
+                                    <!-- Division Area -->
+                                    <div class="col-md-4">
+                                        <label for="divisionArea" class="form-label">Division Area</label>
+                                        <input type="text" id="divisionArea" name="userProfile.divisionArea"
+                                            th:value="${user.userProfile != null ? user.userProfile.divisionArea : ''}"
+                                            class="form-control" placeholder="e.g. North" />
+                                    </div>
+
+                                    <!-- All Email Addresses -->
+                                    <div class="col-md-8">
+                                        <label for="allEmailAddress" class="form-label">All Email Addresses</label>
+                                        <input type="text" id="allEmailAddress" name="userProfile.allEmailAddress"
+                                            th:value="${user.userProfile != null ? user.userProfile.allEmailAddress : ''}"
+                                            class="form-control" placeholder="Comma-separated additional emails" />
+                                    </div>
+
+                                    <!-- Is Head -->
+                                    <div class="col-md-4 d-flex align-items-end">
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="isHead"
+                                                name="userProfile.isHead" role="switch"
+                                                th:checked="${user.userProfile != null and user.userProfile.head}" />
+                                            <label class="form-check-label" for="isHead">Head of Division</label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Is Retired -->
+                                    <div class="col-md-4 d-flex align-items-end">
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="isRetired"
+                                                name="userProfile.isRetired" role="switch"
+                                                th:checked="${user.userProfile != null and user.userProfile.retired}" />
+                                            <label class="form-check-label" for="isRetired">Retired</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== Additional Details ===== -->
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body pt-3">
+                                <h5 class="card-title">Additional Details</h5>
+                                <div class="row g-3">
+
+                                    <!-- Mobile Number -->
+                                    <div class="col-md-3">
+                                        <label for="mobileNumber" class="form-label">Mobile Number</label>
+                                        <input type="tel" id="mobileNumber" name="userProfile.mobileNumber"
+                                            th:value="${user.userProfile != null ? user.userProfile.mobileNumber : ''}"
+                                            class="form-control" placeholder="e.g. 9876543210" />
+                                    </div>
+
+                                    <!-- Employee Type -->
+                                    <div class="col-md-3">
+                                        <label for="employeeType" class="form-label">Employee Type</label>
+                                        <input type="text" id="employeeType" name="userProfile.employeeType"
+                                            th:value="${user.userProfile != null ? user.userProfile.employeeType : ''}"
+                                            class="form-control" placeholder="e.g. EMP, CONTRACT" />
+                                    </div>
+
+                                    <!-- Join Date -->
+                                    <div class="col-md-3">
+                                        <label for="joinDate" class="form-label">Join Date</label>
+                                        <input type="datetime-local" id="joinDate" name="userProfile.joinDate"
+                                            class="form-control"
+                                            th:value="${user.userProfile != null and user.userProfile.joinDate != null ? #temporals.format(user.userProfile.joinDate, 'yyyy-MM-dd''T''HH:mm') : ''}" />
+                                    </div>
+
+                                    <!-- Retirement Date -->
+                                    <div class="col-md-3">
+                                        <label for="retirementDate" class="form-label">Retirement Date</label>
+                                        <input type="datetime-local" id="retirementDate"
+                                            name="userProfile.retirementDate" class="form-control"
+                                            th:value="${user.userProfile != null and user.userProfile.retirementDate != null ? #temporals.format(user.userProfile.retirementDate, 'yyyy-MM-dd''T''HH:mm') : ''}" />
+                                    </div>
+
+                                    <!-- Scale Date -->
+                                    <div class="col-md-3">
+                                        <label for="scaleDate" class="form-label">Scale Date</label>
+                                        <input type="datetime-local" id="scaleDate" name="userProfile.scaleDate"
+                                            class="form-control"
+                                            th:value="${user.userProfile != null and user.userProfile.scaleDate != null ? #temporals.format(user.userProfile.scaleDate, 'yyyy-MM-dd''T''HH:mm') : ''}" />
+                                    </div>
+
+                                    <!-- In Service -->
+                                    <div class="col-md-3 d-flex align-items-end">
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="inService"
+                                                name="userProfile.inService" role="switch"
+                                                th:checked="${user.userProfile != null and user.userProfile.inService}" />
+                                            <label class="form-check-label" for="inService">In Service</label>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== Action Buttons ===== -->
+                    <div class="col-12">
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i th:classappend="${isEdit} ? 'bi bi-pencil-square me-1' : 'bi bi-person-plus me-1'"
+                                    class="bi"></i>
+                                <span th:text="${isEdit} ? 'Update User' : 'Add User'">Add User</span>
+                            </button>
+                            <button type="reset" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                            </button>
+                            <a th:href="@{/admin/quarterly-progress/list}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                        </div>
+                    </div>
+
+                </div><!-- end .row -->
+            </form>
+        </section>
+    </main>
+
+    <script th:inline="javascript">
+        // Context path for API calls — works locally (empty) and on Tomcat (/qpr)
+        const contextPath = /*[[@{/}]]*/ '/';
+        const apiBase = contextPath + 'api';
+        // True when editing an existing user — suppresses the profile auto-fetch
+        const isEditMode = /*[[${isEdit}]]*/ false;
+
+        // === Auto-fill profile on username blur ===
+        function fetchUserProfile(username) {
+            const statusEl = document.getElementById('profileLookupStatus');
+            if (!username) { statusEl.style.display = 'none'; return; }
+
+            statusEl.style.display = 'block';
+            statusEl.innerHTML = '<span class="badge bg-secondary"><i class="bi bi-hourglass-split me-1"></i>Looking up profile&hellip;</span>';
+
+            fetch(apiBase + '/user-profile?username=' + encodeURIComponent(username))
+                .then(response => {
+                    if (response.status === 404) {
+                        statusEl.innerHTML = '<span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle me-1"></i>No existing profile found — fill in manually</span>';
+                        clearProfile();
+                        return null;
+                    }
+                    return response.json();
+                })
+                .then(profile => {
+                    if (!profile) return;
+                    statusEl.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Profile found — fields auto-filled</span>';
+                    fillField('userProfile.salutation', profile.salutation);
+                    fillField('userProfile.fullName', profile.fullName);
+                    fillField('userProfile.hindiName', profile.hindiName);
+                    fillField('userProfile.employeeCode', profile.employeeCode);
+                    fillSelect('gender', profile.gender);
+                    fillField('userProfile.email', profile.email);
+                    fillField('userProfile.phoneNumber', profile.phoneNumber);
+                    fillField('userProfile.mobileNumber', profile.mobileNumber);
+                    fillField('userProfile.designation', profile.designation);
+                    fillField('userProfile.functionalDesignation', profile.functionalDesignation);
+                    fillField('userProfile.centre', profile.centre);
+                    fillField('userProfile.egd', profile.egd);
+                    fillField('userProfile.division', profile.division);
+                    fillField('userProfile.divisionGroup', profile.divisionGroup);
+                    fillField('userProfile.divisionArea', profile.divisionArea);
+                    fillField('userProfile.allEmailAddress', profile.allEmailAddress);
+                    fillField('userProfile.employeeType', profile.employeeType);
+                    fillDatetime('joinDate', profile.joinDate);
+                    fillDatetime('retirementDate', profile.retirementDate);
+                    fillDatetime('scaleDate', profile.scaleDate);
+                    setCheckbox('isHead', profile.head);
+                    setCheckbox('isRetired', profile.retired);
+                    setCheckbox('inService', profile.inService);
+                })
+                .catch(err => {
+                    console.error('Profile lookup error:', err);
+                    statusEl.innerHTML = '<span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Error fetching profile</span>';
+                });
+        }
+
+        function fillField(name, value) {
+            const el = document.querySelector('[name="' + name + '"]');
+            if (el && value != null) el.value = value;
+        }
+
+        function clearProfile() {
+            const fields = [
+                'userProfile.salutation', 'userProfile.fullName', 'userProfile.hindiName',
+                'userProfile.employeeCode', 'userProfile.email', 'userProfile.phoneNumber',
+                'userProfile.mobileNumber', 'userProfile.designation', 'userProfile.functionalDesignation',
+                'userProfile.centre', 'userProfile.division', 'userProfile.divisionGroup',
+                'userProfile.divisionArea', 'userProfile.allEmailAddress', 'userProfile.employeeType'
+            ];
+            fields.forEach(name => {
+                const el = document.querySelector('[name="' + name + '"]');
+                if (el) el.value = '';
+            });
+            ['joinDate', 'retirementDate', 'scaleDate'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            document.getElementById('gender').value = '';
+            document.getElementById('egd').value = '';
+            document.getElementById('isHead').checked = false;
+            document.getElementById('isRetired').checked = false;
+            document.getElementById('inService').checked = false;
+        }
+
+        function fillSelect(id, value) {
+            const el = document.getElementById(id);
+            if (!el || value == null) return;
+            for (let opt of el.options) {
+                if (opt.value === value) { el.value = value; break; }
+            }
+        }
+
+        function setCheckbox(id, checked) {
+            const el = document.getElementById(id);
+            if (el) el.checked = !!checked;
+        }
+
+        // Fill a datetime-local input from an ISO string or Spring LocalDateTime array
+        function fillDatetime(id, value) {
+            const el = document.getElementById(id);
+            if (!el || value == null) return;
+            // Spring serialises LocalDateTime as [year,month,day,hour,min,sec,nano]
+            if (Array.isArray(value)) {
+                const [y, mo, d, h = 0, m = 0] = value;
+                el.value = `${String(y).padStart(4, '0')}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+            } else {
+                el.value = String(value).substring(0, 16); // trim seconds if ISO string
+            }
+        }
+        // === End auto-fill ===
+        // Toggle password visibility
+        function togglePassword(fieldId, btn) {
+            const input = document.getElementById(fieldId);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        }
+
+        // Bootstrap form validation + confirm-password check
+        document.getElementById('addUserForm').addEventListener('submit', function (e) {
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            const confirmInput = document.getElementById('confirmPassword');
+            const errorEl = document.getElementById('confirmPasswordError');
+
+            // Validate password match
+            if (password !== confirm) {
+                confirmInput.classList.add('is-invalid');
+                errorEl.textContent = 'Passwords do not match.';
+                e.preventDefault();
+                e.stopPropagation();
+            } else {
+                confirmInput.classList.remove('is-invalid');
+            }
+
+            // Validate at least one role is checked
+            const roleBoxes = document.querySelectorAll('.role-checkbox');
+            const anyChecked = Array.from(roleBoxes).some(cb => cb.checked);
+            const roleError = document.getElementById('roleError');
+            if (!anyChecked) {
+                roleError.style.display = 'block';
+                e.preventDefault();
+                e.stopPropagation();
+            } else {
+                roleError.style.display = 'none';
+            }
+
+            if (!this.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            this.classList.add('was-validated');
+        });
+    </script>
+</body>
+
+</html>

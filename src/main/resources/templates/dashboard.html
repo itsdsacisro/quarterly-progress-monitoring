@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{header :: headerFragment(title='Dashboard')}">
+    <style>
+        /* Animate cards */
+        .info-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            border-radius: 0.75rem;
+        }
+
+        .info-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Clickable card link */
+        .card-link {
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+
+        .card-link:hover {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .info-card.clickable {
+            cursor: pointer;
+        }
+
+        /* Gradient backgrounds for cards */
+        .bg-primary-gradient {
+            background: linear-gradient(135deg, #4e73df, #1cc88a);
+        }
+
+        .bg-success-gradient {
+            background: linear-gradient(135deg, #1cc88a, #36b9cc);
+        }
+
+        .bg-warning-gradient {
+            background: linear-gradient(135deg, #f6c23e, #f7b733);
+        }
+
+        .bg-danger-gradient {
+            background: linear-gradient(135deg, #e74a3b, #ff6b6b);
+        }
+
+        .info-card h6,
+        .info-card h3 {
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top Bar & Sidebar -->
+    <div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+    <div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+
+    <main id="main" class="main">
+        <!-- Page Title -->
+        <div class="pagetitle d-flex align-items-center justify-content-between">
+            <div>
+                <h1>Dashboard</h1>
+                <nav>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                        <li class="breadcrumb-item active">Dashboard</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <!-- Alerts -->
+        <div class="mb-3">
+            <div th:if="${alertDanger}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <p class="mb-0" th:text="${alertDanger}"></p>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <div th:if="${alertSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <p class="mb-0" th:text="${alertSuccess}"></p>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+        <!-- Coordinator Dashboard Section -->
+        <section class="section dashboard mb-4" sec:authorize="hasAuthority('COORDINATOR')">
+            <div class="card shadow-sm border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-badge"></i> Coordinator Dashboard</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+
+
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/coordinator/quarterly-progress/list(status='SAVED')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #1cc88a, #17a673);">
+                                        <i class="bi bi-floppy me-1"></i> Saved Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-success mb-0"
+                                            th:text="${coordinatorSavedReports}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/coordinator/quarterly-progress/list(status='PENDING_APPROVAL')}"
+                                class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #f6c23e, #dda20a);">
+                                        <i class="bi bi-hourglass-split me-1"></i> Pending Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-warning mb-0"
+                                            th:text="${coordinatorPendingReports}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/coordinator/quarterly-progress/list(status='REFERBACK')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #858796, #5a5c69);">
+                                        <i class="bi bi-arrow-return-left me-1"></i> Refer Back Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-secondary mb-0"
+                                            th:text="${coordinatorReferbackReports}">0
+                                        </h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/coordinator/quarterly-progress/list(status='ACCEPTED')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #1cc88a, #17a673);">
+                                        <i class="bi bi-trophy me-1"></i> Accepted Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-success mb-0"
+                                            th:text="${coordinatorAcceptedReports}">0
+                                        </h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/coordinator/quarterly-progress/list}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #4e73df, #224abe);">
+                                        <i class="bi bi-file-earmark-text me-1"></i> Total Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-primary mb-0"
+                                            th:text="${coordinatorTotalReports}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Approver Dashboard Section -->
+        <section class="section dashboard mb-4" sec:authorize="hasAuthority('APPROVER')">
+            <div class="card shadow-sm border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-check-circle"></i> Approver Dashboard</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/approver/quarterly-progress/list(status='PENDING_APPROVAL')}"
+                                class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #f6c23e, #dda20a);">
+                                        <i class="bi bi-hourglass-split me-1"></i> Pending Approval
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-warning mb-0"
+                                            th:text="${approverPendingReports}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+
+
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/approver/quarterly-progress/list(status='REFERBACK')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #858796, #5a5c69);">
+                                        <i class="bi bi-arrow-return-left me-1"></i> Refer Back
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-secondary mb-0"
+                                            th:text="${approverReferbackReports}">0
+                                        </h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/approver/quarterly-progress/list(status='APPROVED')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #36b9cc, #258391);">
+                                        <i class="bi bi-patch-check me-1"></i> Approved Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-info mb-0" th:text="${approverApprovedReports}">
+                                            0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/approver/quarterly-progress/list(status='ACCEPTED')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #1cc88a, #17a673);">
+                                        <i class="bi bi-trophy me-1"></i> Accepted Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-success mb-0"
+                                            th:text="${approverAcceptedReports}">0
+                                        </h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/approver/quarterly-progress/list}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #4e73df, #224abe);">
+                                        <i class="bi bi-file-earmark-text me-1"></i> Total Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-primary mb-0" th:text="${approverTotalReports}">
+                                            0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Administrator Dashboard Section -->
+        <section class="section dashboard mb-4" sec:authorize="hasAuthority('ADMIN')">
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-shield-check"></i> Administrator Dashboard</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list-pending-submission-coordinators}"
+                                class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #858796, #5a5c69);">
+                                        <i class="bi bi-clock-history me-1"></i> Pending Submission (<span
+                                            th:text="${prevQuarter}">Prev Qtr</span>)
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-secondary mb-0"
+                                            th:text="${prevQuarterPendingSubmission}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list(status='PENDING_APPROVAL')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #f6c23e, #dda20a);">
+                                        <i class="bi bi-hourglass-split me-1"></i> Pending Approval (<span
+                                            th:text="${prevQuarter}">Prev Qtr</span>)
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-warning mb-0"
+                                            th:text="${prevQuarterPendingReports}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list(status='APPROVED')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #36b9cc, #258391);">
+                                        <i class="bi bi-clipboard2-check me-1"></i> Pending Acceptance
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-info mb-0"
+                                            th:text="${prevQuarterApprovedReports}">0
+                                        </h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list(status='REFERBACK')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #e74a3b, #be2617);">
+                                        <i class="bi bi-arrow-return-left me-1"></i> Refer Back
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-danger mb-0"
+                                            th:text="${prevQuarterReferbackReports}">0
+                                        </h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list(status='ACCEPTED')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #1cc88a, #17a673);">
+                                        <i class="bi bi-trophy me-1"></i> Accepted Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-success mb-0"
+                                            th:text="${prevQuarterAcceptedReports}">0
+                                        </h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #4e73df, #224abe);">
+                                        <i class="bi bi-collection me-1"></i> Total Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-primary mb-0"
+                                            th:text="${prevQuarterTotalReports}">0
+                                        </h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+
+                    <!--
+                    <div class="row">
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list(status='APPROVED')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #36b9cc, #258391);">
+                                        <i class="bi bi-clipboard2-check me-1"></i> Pending Acceptance
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-info mb-0" th:text="${approvedReports}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list(status='REFERBACK')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #e74a3b, #be2617);">
+                                        <i class="bi bi-arrow-return-left me-1"></i> Refer Back
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-danger mb-0" th:text="${referbackReports}">0
+                                        </h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list(status='ACCEPTED')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #1cc88a, #17a673);">
+                                        <i class="bi bi-trophy me-1"></i> Accepted Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-success mb-0" th:text="${acceptedReports}">0
+                                        </h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #4e73df, #224abe);">
+                                        <i class="bi bi-collection me-1"></i> Total Reports
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-primary mb-0" th:text="${totalReports}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list-pending-submission-coordinators}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #858796, #5a5c69);">
+                                        <i class="bi bi-clock-history me-1"></i> Pending Submission (<span
+                                            th:text="${prevQuarter}">Prev Qtr</span>)
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-secondary mb-0"
+                                            th:text="${prevQuarterPendingSubmission}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="col-lg-4 col-md-6 mb-3">
+                            <a th:href="@{/admin/quarterly-progress/list(status='PENDING_APPROVAL')}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #f6c23e, #dda20a);">
+                                        <i class="bi bi-hourglass-split me-1"></i> Pending Approval (<span
+                                            th:text="${prevQuarter}">Prev Qtr</span>)
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-warning mb-0"
+                                            th:text="${prevQuarterPendingApproval}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+-->
+                    <!-- Charts Section for Admin -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h5 class="text-danger mb-3"><i class="bi bi-bar-chart-line"></i> Analytics Dashboard</h5>
+                        </div>
+
+                        <div class="col-lg-4 mb-4">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-header text-white"
+                                    style="background: linear-gradient(135deg, #4e73df, #224abe);">
+                                    <i class="bi bi-bar-chart-fill me-1"></i> Reports per Quarter
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="eventsChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4 mb-4">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-header text-white"
+                                    style="background: linear-gradient(135deg, #1cc88a, #17a673);">
+                                    <i class="bi bi-pie-chart-fill me-1"></i> Reports Status Distribution
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="statusChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4 mb-4">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-header text-white"
+                                    style="background: linear-gradient(135deg, #f6c23e, #dda20a);">
+                                    <i class="bi bi-circle-half me-1"></i> Previous Quarter Status
+                                    (<span th:text="${prevQuarter}">Q1 2026</span>)
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="prevQuarterChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Super Admin Dashboard Section -->
+        <section class="section dashboard mb-4" sec:authorize="hasAuthority('SUPERADMIN')">
+            <div class="card shadow-sm" style="border-color: #6f42c1;">
+                <div class="card-header text-white" style="background: linear-gradient(135deg, #6f42c1, #4b0082);">
+                    <h5 class="mb-0"><i class="bi bi-person-gear"></i> Super Admin — User Statistics</h5>
+                </div>
+                <div class="card-body">
+
+                    <!-- Row 1: Key counts -->
+                    <div class="row mb-4">
+
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/users/superadmin/list-users}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #6f42c1, #4b0082);">
+                                        <i class="bi bi-people-fill me-1"></i> Total Users
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold mb-0" style="color:#6f42c1;" th:text="${totalUsers}">
+                                            0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/users/superadmin/list-users}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #1cc88a, #17a673);">
+                                        <i class="bi bi-person-check-fill me-1"></i> Active Users
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-success mb-0" th:text="${enabledUsers}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <a th:href="@{/users/superadmin/list-users}" class="card-link">
+                                <div class="card info-card clickable shadow-sm">
+                                    <div class="card-header text-white"
+                                        style="background: linear-gradient(135deg, #e74a3b, #be2617);">
+                                        <i class="bi bi-person-x-fill me-1"></i> Disabled Users
+                                    </div>
+                                    <div class="card-body text-center py-3">
+                                        <h2 class="counter fw-bold text-danger mb-0" th:text="${disabledUsers}">0</h2>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card info-card shadow-sm">
+                                <div class="card-header text-white"
+                                    style="background: linear-gradient(135deg, #36b9cc, #258391);">
+                                    <i class="bi bi-person-badge-fill me-1"></i> Active Profiles
+                                </div>
+                                <div class="card-body text-center py-3">
+                                    <h2 class="counter fw-bold text-info mb-0" th:text="${activeProfileUsers}">0</h2>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Row 2: Role breakdown + chart -->
+                    <div class="row align-items-center">
+
+                        <!-- Role stat cards -->
+                        <div class="col-lg-8">
+                            <h6 class="text-muted mb-3"><i class="bi bi-shield-fill me-1"></i> Users by Role</h6>
+                            <div class="row">
+
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="card border-0 shadow-sm text-center py-3">
+                                        <div class="fs-1 text-danger"><i class="bi bi-shield-fill-check"></i></div>
+                                        <div class="fw-bold fs-4" th:text="${adminUsers}">0</div>
+                                        <div class="text-muted small">Admin</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="card border-0 shadow-sm text-center py-3">
+                                        <div class="fs-1" style="color:#6f42c1;"><i
+                                                class="bi bi-shield-fill-exclamation"></i></div>
+                                        <div class="fw-bold fs-4" th:text="${superadminUsers}">0</div>
+                                        <div class="text-muted small">Super Admin</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="card border-0 shadow-sm text-center py-3">
+                                        <div class="fs-1 text-warning"><i class="bi bi-patch-check-fill"></i></div>
+                                        <div class="fw-bold fs-4" th:text="${approverUsers}">0</div>
+                                        <div class="text-muted small">Approver</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="card border-0 shadow-sm text-center py-3">
+                                        <div class="fs-1 text-primary"><i class="bi bi-person-badge-fill"></i></div>
+                                        <div class="fw-bold fs-4" th:text="${coordinatorUsers}">0</div>
+                                        <div class="text-muted small">Coordinator</div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Role doughnut chart -->
+                        <div class="col-lg-4">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-header text-white"
+                                    style="background: linear-gradient(135deg, #6f42c1, #4b0082);">
+                                    <i class="bi bi-pie-chart-fill me-1"></i> Role Distribution
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="userRoleChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Quick action links -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a th:href="@{/users/superadmin/add-user}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-person-plus me-1"></i>Add User
+                                </a>
+                                <a th:href="@{/users/superadmin/list-users}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-people me-1"></i>List Users
+                                </a>
+                                <a th:href="@{/users/superadmin/designation-authority}"
+                                    class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-shield-lock me-1"></i>Designation Authority
+                                </a>
+                                <a th:href="@{/users/superadmin/update-user-profile-from-cowwa}"
+                                    class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-cloud-arrow-down me-1"></i>Sync Profiles
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{footer :: footerFragment}"></div>
+
+    <!-- Dashboard Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const quarterLabels = /*[[${quarterLabels}]]*/[];
+        const quarterData = /*[[${quarterData}]]*/[];
+
+        // Get status counts from model
+        const savedReports = /*[[${savedReports}]]*/ 0;
+        const pendingReports = /*[[${pendingReports}]]*/ 0;
+        const approvedReports = /*[[${approvedReports}]]*/ 0;
+        const referbackReports = /*[[${referbackReports}]]*/ 0;
+        const acceptedReports = /*[[${acceptedReports}]]*/ 0;
+
+        // Get current quarter status counts
+        const prevQuarterPendingSubmission = /*[[${prevQuarterPendingSubmission}]]*/ 0;
+        const prevQuarterSavedReports = /*[[${prevQuarterSavedReports}]]*/ 0;
+        const prevQuarterPendingReports = /*[[${prevQuarterPendingReports}]]*/ 0;
+        const prevQuarterApprovedReports = /*[[${prevQuarterApprovedReports}]]*/ 0;
+        const prevQuarterReferbackReports = /*[[${prevQuarterReferbackReports}]]*/ 0;
+        const prevQuarterAcceptedReports = /*[[${prevQuarterAcceptedReports}]]*/ 0;
+
+        // Animate Counters
+        document.querySelectorAll('.counter').forEach(counter => {
+            const updateCount = () => {
+                const target = +counter.innerText;
+                let count = 0;
+                const increment = target / 100;
+                const interval = setInterval(() => {
+                    count += increment;
+                    if (count >= target) {
+                        counter.innerText = target;
+                        clearInterval(interval);
+                    } else {
+                        counter.innerText = Math.floor(count);
+                    }
+                }, 20);
+            };
+            updateCount();
+        });
+
+        // Reports per Quarter Chart
+        const ctxQuarter = document.getElementById('eventsChart');
+        if (ctxQuarter) {
+            new Chart(ctxQuarter.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: quarterLabels,
+                    datasets: [{
+                        label: 'Reports per Quarter',
+                        data: quarterData,
+                        backgroundColor: [
+                            '#4e73df',
+                            '#1cc88a',
+                            '#36b9cc',
+                            '#f6c23e',
+                            '#e74a3b',
+                            '#858796'
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // Reports Status Distribution Chart (Pie Chart)
+        const ctxStatus = document.getElementById('statusChart');
+        if (ctxStatus) {
+            new Chart(ctxStatus.getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: ['Saved', 'Pending', 'Approved', 'Refer Back', 'Accepted'],
+                    datasets: [{
+                        label: 'Reports by Status',
+                        data: [savedReports, pendingReports, approvedReports, referbackReports, acceptedReports],
+                        backgroundColor: [
+                            '#4e73df', // Saved (Primary blue)
+                            '#f6c23e', // Pending (Warning yellow)
+                            '#36b9cc', // Approved (Info cyan)
+                            '#e74a3b', // Refer Back (Danger red)
+                            '#1cc88a'  // Accepted (Success green)
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += context.parsed + ' reports';
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Current Quarter Status Distribution Chart (Pie Chart)
+        const ctxCurrentQuarter = document.getElementById('prevQuarterChart');
+        if (ctxCurrentQuarter) {
+            new Chart(ctxCurrentQuarter.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending Submission', 'Saved', 'Pending Approval', 'Approved', 'Refer Back', 'Accepted'],
+                    datasets: [{
+                        label: 'Previous Quarter Reports',
+                        data: [prevQuarterPendingSubmission, prevQuarterSavedReports, prevQuarterPendingReports, prevQuarterApprovedReports, prevQuarterReferbackReports, prevQuarterAcceptedReports],
+                        backgroundColor: [
+                            '#858796', // Pending Submission (Secondary gray)
+                            '#4e73df', // Saved (Primary blue)
+                            '#f6c23e', // Pending Approval (Warning yellow)
+                            '#36b9cc', // Approved (Info cyan)
+                            '#e74a3b', // Refer Back (Danger red)
+                            '#1cc88a'  // Accepted (Success green)
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += context.parsed + ' reports';
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        const adminUsers = /*[[${adminUsers}]]*/ 0;
+        const superadminUsers = /*[[${superadminUsers}]]*/ 0;
+        const approverUsers = /*[[${approverUsers}]]*/ 0;
+        const coordinatorUsers = /*[[${coordinatorUsers}]]*/ 0;
+
+        // User Role Distribution Doughnut Chart
+        const ctxUserRole = document.getElementById('userRoleChart');
+        if (ctxUserRole) {
+            new Chart(ctxUserRole.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Admin', 'Super Admin', 'Approver', 'Coordinator'],
+                    datasets: [{
+                        data: [adminUsers, superadminUsers, approverUsers, coordinatorUsers],
+                        backgroundColor: ['#e74a3b', '#6f42c1', '#f6c23e', '#4e73df'],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 12, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return context.label + ': ' + context.parsed + ' users';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /*]]>*/
+    </script>
+</body>
+
+</html>

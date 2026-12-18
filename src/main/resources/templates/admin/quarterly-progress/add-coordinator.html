@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{header :: headerFragment(title='Add Division Coordinator')}">
+</head>
+
+<body>
+	<div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+	<div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+	<main id="main" class="main">
+		<div class="pagetitle d-flex justify-content-between align-items-start flex-wrap gap-2">
+			<div>
+				<h1>Add Division Coordinator</h1>
+				<nav>
+					<ol class="breadcrumb">
+						<li class="breadcrumb-item"><a th:href="@{/admin/quarterly-progress/list}">Home</a></li>
+						<li class="breadcrumb-item active">Add Coordinator</li>
+					</ol>
+				</nav>
+			</div>
+			<a th:href="@{/admin/quarterly-progress/list-coordinators}" class="btn btn-outline-secondary btn-sm mt-1">
+				<i class="bi bi-list-ul me-1"></i> View All Coordinators
+			</a>
+		</div>
+		<section class="section">
+			<!-- Alerts -->
+			<div class="mb-3">
+				<div th:if="${alertDanger}" class="alert alert-danger alert-dismissible fade show" role="alert">
+					<p class="mb-0" th:text="${alertDanger}"></p>
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+				<div th:if="${alertSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+					<p class="mb-0" th:text="${alertSuccess}"></p>
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-lg-6">
+					<div class="card">
+						<div class="card-body pt-3">
+							<h5 class="card-title">Coordinator Details</h5>
+							<form th:action="@{/admin/quarterly-progress/add-coordinator}" method="post">
+								<!-- EGD / Division -->
+								<div class="mb-3">
+									<label for="egd" class="form-label">EGD / Division <span
+											class="text-danger">*</span></label>
+									<select id="egd" name="egd" class="form-select" required
+										onchange="loadCoordinatorsByEgd(this.value)">
+										<option value="">-- Select EGD --</option>
+										<option th:each="e : ${egdList}" th:value="${e}" th:text="${e}"></option>
+									</select>
+								</div>
+
+								<!-- Section (optional suffix appended to EGD) -->
+								<div class="mb-3">
+									<label for="section" class="form-label">Section <small class="text-muted">(optional,
+											will be appended to EGD as EGD/Section)</small></label>
+									<input type="text" id="section" name="section" class="form-control"
+										placeholder="e.g. HR, IT, Finance" />
+								</div>
+
+								<!-- Coordinator User -->
+								<div class="mb-3">
+									<label for="newCoordinatorUsername" class="form-label">Coordinator <span
+											class="text-danger">*</span></label>
+									<select id="newCoordinatorUsername" name="newCoordinatorUsername"
+										class="form-select" required>
+										<option value="">-- Select Coordinator --</option>
+									</select>
+								</div>
+
+								<!-- Head of Division -->
+								<div class="mb-3">
+									<label for="headUsername" class="form-label">Head of Division <small
+											class="text-muted">(optional)</small></label>
+									<select id="headUsername" name="headUsername" class="form-select">
+										<option value="">-- Select Head of Division --</option>
+									</select>
+								</div>
+
+								<div class="d-flex gap-2">
+									<button type="submit" class="btn btn-primary">Save Coordinator</button>
+									<a th:href="@{/admin/quarterly-progress/list}" class="btn btn-secondary">Cancel</a>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+	<script th:inline="javascript">
+
+		const contextPath = /*[[@{/}]]*/ '/';
+		const apiBase = contextPath + 'api';
+
+		function loadCoordinatorsByEgd(egd) {
+			const coordinatorSelect = document.getElementById('newCoordinatorUsername');
+			const headSelect = document.getElementById('headUsername');
+
+			coordinatorSelect.innerHTML = '<option value="">-- Select Coordinator --</option>';
+			headSelect.innerHTML = '<option value="">-- Loading heads... --</option>';
+
+			if (!egd) {
+				headSelect.innerHTML = '<option value="">-- Select Head of Division --</option>';
+				return;
+			}
+
+			// Fetch coordinators (non-head users in selected EGD)
+			fetch(apiBase + '/user-by-egd?egd=' + encodeURIComponent(egd))
+				.then(response => response.json())
+				.then(profiles => {
+					profiles.forEach(profile => {
+						if (!profile.head) {
+							const option = document.createElement('option');
+							option.value = profile.username;
+							option.textContent = profile.fullName
+								? profile.fullName + ' (' + profile.username + ')'
+								: profile.username;
+							coordinatorSelect.appendChild(option);
+						}
+					});
+				})
+				.catch(err => console.error('Error loading coordinators:', err));
+
+			// Fetch heads of division via dedicated API
+			fetch(apiBase + '/heads-by-egd?egd=' + encodeURIComponent(egd))
+				.then(response => response.json())
+				.then(heads => {
+					headSelect.innerHTML = '<option value="">-- Select Head of Division --</option>';
+					if (heads.length === 0) {
+						headSelect.innerHTML += '<option value="" disabled>No head found for this EGD</option>';
+					}
+					heads.forEach(profile => {
+						const option = document.createElement('option');
+						option.value = profile.username;
+						option.textContent = profile.fullName
+							? profile.fullName + ' (' + profile.username + ')'
+							: profile.username;
+						headSelect.appendChild(option);
+					});
+				})
+				.catch(err => {
+					headSelect.innerHTML = '<option value="">-- Select Head of Division --</option>';
+					console.error('Error loading heads:', err);
+				});
+		}
+	</script>
+</body>
+
+</html>

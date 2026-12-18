@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:insert="~{header :: headerFragment(title='Quarterly Progress Review')}">
+</head>
+
+<body>
+    <div th:replace="~{fragments/topBar :: topBarFragment}"></div>
+    <div th:replace="~{fragments/sideBar :: sideBarFragment}"></div>
+    <main id="main" class="main"
+        style="background: linear-gradient(135deg, #f8f9fc 0%, #e3e6f0 100%) !important; min-height: calc(100vh - 60px); padding: 20px;">
+        <div class="pagetitle mb-4">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-clipboard-check-fill text-primary me-3" style="font-size: 2rem;"></i>
+                <div>
+                    <h1 class="text-primary fw-bold mb-0">Review Quarterly Progress</h1>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+                            <li class="breadcrumb-item"><a href="/approver/quarterly-progress/list"
+                                    class="text-decoration-none">Reports</a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Review</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        <section>
+            <!-- Alerts -->
+            <div class="mb-3">
+                <div th:if="${alertDanger}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <p class="mb-0" th:text="${alertDanger}"></p>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${alertSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <p class="mb-0" th:text="${alertSuccess}"></p>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+
+            <!-- Basic Info Card -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header text-white d-flex align-items-center"
+                    style="background: linear-gradient(135deg, #4e73df 0%, #1cc88a 100%) !important;">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    <h5 class="mb-0 fw-bold">Basic Information</h5>
+                </div>
+                <div class="card-body bg-light">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr>
+                                <th>ID</th>
+                                <td th:text="${quarterlyProgress.id}"></td>
+                            </tr>
+                            <tr>
+                                <th>Quarter</th>
+                                <td th:text="${quarterlyProgress.quarter}"></td>
+                            </tr>
+                            <tr>
+                                <th>Quarter Start Date</th>
+                                <td th:text="${quarterlyProgress.quarterStartDate}"></td>
+                            </tr>
+                            <tr>
+                                <th>Division</th>
+                                <td th:text="${quarterlyProgress.division != null ? quarterlyProgress.division : ''}">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td th:text="${quarterlyProgress.status}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Submission & Approval Card -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header text-white d-flex align-items-center"
+                    style="background: linear-gradient(135deg, #36b9cc 0%, #1cc88a 100%) !important;">
+                    <i class="bi bi-person-check-fill me-2"></i>
+                    <h5 class="mb-0 fw-bold">Submission & Approval</h5>
+                </div>
+                <div class="card-body bg-light">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr>
+                                <th>Submitted By</th>
+                                <td
+                                    th:text="${quarterlyProgress.submitter != null ? quarterlyProgress.submitter.userProfile.fullName : ''}">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Submit Date</th>
+                                <td><i class="bi bi-calendar-event me-1"></i><span
+                                        th:text="${quarterlyProgress.submitDateTime != null ? #temporals.format(quarterlyProgress.submitDateTime, 'dd-MM-yyyy hh:mm a') : ''}"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Approver</th>
+                                <td
+                                    th:text="${quarterlyProgress.approver != null ? quarterlyProgress.approver.userProfile.fullName : ''}">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Approve Date</th>
+                                <td><i class="bi bi-calendar-event me-1"></i><span
+                                        th:text="${quarterlyProgress.approveDateTime != null ? #temporals.format(quarterlyProgress.approveDateTime, 'dd-MM-yyyy hh:mm a') : ''}"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Accepted By</th>
+                                <td
+                                    th:text="${quarterlyProgress.acceptor != null ? quarterlyProgress.acceptor.userProfile.fullName : ''}">
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Accept Date</th>
+                                <td><i class="bi bi-calendar-event me-1"></i><span
+                                        th:text="${quarterlyProgress.acceptDateTime != null ? #temporals.format(quarterlyProgress.acceptDateTime, 'dd-MM-yyyy hh:mm a') : ''}"></span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Referred Back Date</th>
+                                <td><i class="bi bi-calendar-event me-1"></i><span
+                                        th:text="${quarterlyProgress.referbackDateTime != null ? #temporals.format(quarterlyProgress.referbackDateTime, 'dd-MM-yyyy hh:mm a') : ''}"></span>
+                                </td>
+                            </tr>
+                            <tr
+                                th:classappend="${quarterlyProgress.comments != null and !quarterlyProgress.comments.isEmpty() ? 'table-warning border-warning' : ''}">
+                                <th
+                                    th:classappend="${quarterlyProgress.comments != null and !quarterlyProgress.comments.isEmpty() ? 'text-danger fw-bold' : ''}">
+                                    Referred Back Remarks</th>
+                                <td>
+                                    <div
+                                        th:if="${quarterlyProgress.comments != null and !quarterlyProgress.comments.isEmpty()}">
+                                        <div th:each="comment : ${quarterlyProgress.comments}"
+                                            class="mb-3 p-3 border-start border-danger border-3 bg-white shadow-sm rounded">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <span class="fw-bold text-danger">
+                                                    <i class="bi bi-person-circle me-1"></i>
+                                                    <span
+                                                        th:text="${comment.author != null ? comment.author.userProfile.fullName : 'Unknown'}"></span>
+                                                </span>
+                                                <span class="text-muted small">
+                                                    <i class="bi bi-calendar-event me-1"></i>
+                                                    <span
+                                                        th:text="${comment.createdAt != null ? #temporals.format(comment.createdAt, 'dd-MM-yyyy hh:mm a') : ''}"></span>
+                                                </span>
+                                            </div>
+                                            <div class="text-dark fw-bold" style="white-space: pre-wrap;"
+                                                th:text="${comment.text}"></div>
+                                        </div>
+                                    </div>
+                                    <div th:if="${quarterlyProgress.comments == null or quarterlyProgress.comments.isEmpty()}"
+                                        class="text-muted fst-italic">
+                                        No remarks available
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Corrected Date</th>
+                                <td><i class="bi bi-calendar-event me-1"></i><span
+                                        th:text="${quarterlyProgress.correctedDateTime != null ? #temporals.format(quarterlyProgress.correctedDateTime, 'dd-MM-yyyy hh:mm a') : ''}"></span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Document Issued Under Section 3_3 Card -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header text-white d-flex align-items-center"
+                    style="background: linear-gradient(135deg, #858796 0%, #5a5c69 100%) !important;">
+                    <i class="bi bi-file-earmark-text-fill me-2"></i>
+                    <h5 class="mb-0 fw-bold">Documents Issued Under Section 3(3)</h5>
+                </div>
+                <div class="card-body bg-light">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr>
+                                <th>Issued English Doc</th>
+                                <td th:text="${quarterlyProgress.issuedEnglishDoc}"></td>
+                            </tr>
+                            <tr>
+                                <th>Issued Hindi Doc</th>
+                                <td th:text="${quarterlyProgress.issuedHindiDoc}"></td>
+                            </tr>
+                            <tr>
+                                <th>Issued Total Doc</th>
+                                <td th:text="${quarterlyProgress.issuedTotalDoc}"></td>
+                            </tr>
+                            <tr>
+                                <th>Justification Only English Doc</th>
+                                <td th:text="${quarterlyProgress.justificationOnlyEnglishDoc}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Letters Received In Hindi Card -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header text-white d-flex align-items-center"
+                    style="background: linear-gradient(135deg, #f6c23e 0%, #f7b733 100%) !important;">
+                    <i class="bi bi-envelope-fill me-2"></i>
+                    <h5 class="mb-0 fw-bold">Letters Received In Hindi</h5>
+                </div>
+                <div class="card-body bg-light">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr>
+                                <th>Hindi Letter Received</th>
+                                <td th:text="${quarterlyProgress.hindiLetterReceived}"></td>
+                            </tr>
+                            <tr>
+                                <th>Hindi Letter Replied In Hindi</th>
+                                <td th:text="${quarterlyProgress.hindiLetterRepliedInHindi}"></td>
+                            </tr>
+                            <tr>
+                                <th>Hindi Letter Replied In English</th>
+                                <td th:text="${quarterlyProgress.hindiLetterRepliedInEnglish}"></td>
+                            </tr>
+                            <tr>
+                                <th>Hindi Letter Reply Was Not Required</th>
+                                <td th:text="${quarterlyProgress.hindiLetterReplyWasNotRequired}"></td>
+                            </tr>
+                            <tr>
+                                <th>Justification Hindi Letter Replied In English</th>
+                                <td th:text="${quarterlyProgress.justificationHindiLetterRepliedInEnglish}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Letters Received In English Card -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header text-white d-flex align-items-center"
+                    style="background: linear-gradient(135deg, #1cc88a 0%, #17a673 100%) !important;">
+                    <i class="bi bi-envelope-open-fill me-2"></i>
+                    <h5 class="mb-0 fw-bold">Letters Received In English</h5>
+                </div>
+                <div class="card-body bg-light">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr>
+                                <th>English Letter Received From Region A</th>
+                                <td th:text="${quarterlyProgress.englishLetterReceivedFromRegionA}"></td>
+                            </tr>
+                            <tr>
+                                <th>English Letter Received From Region B</th>
+                                <td th:text="${quarterlyProgress.englishLetterReceivedFromRegionB}"></td>
+                            </tr>
+                            <tr>
+                                <th>English Letter Replied In Hindi For Region A</th>
+                                <td th:text="${quarterlyProgress.englishLetterRepliedInHindiForRegionA}"></td>
+                            </tr>
+                            <tr>
+                                <th>English Letter Replied In Hindi For Region B</th>
+                                <td th:text="${quarterlyProgress.englishLetterRepliedInHindiForRegionB}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Central Correspondence Cards -->
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card mb-4 shadow-sm border-0">
+                        <div class="card-header text-white d-flex align-items-center"
+                            style="background: linear-gradient(135deg, #5a5c69 0%, #3a3b45 100%) !important;">
+                            <i class="bi bi-building me-2"></i>
+                            <h6 class="mb-0 fw-bold">Central Correspondence Region A</h6>
+                        </div>
+                        <div class="card-body bg-light">
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                    <tr>
+                                        <th>In Hindi</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceInHindiForRegionA}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>In English</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceInEnglishForRegionA}">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Total</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceTotalForRegionA}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>In Hindi %</th>
+                                        <td
+                                            th:text="${quarterlyProgress.centralCorrespondenceInHindiPerCentForRegionA}">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Target %</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceTargetForRegionA}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card mb-4 shadow-sm border-0">
+                        <div class="card-header text-white d-flex align-items-center"
+                            style="background: linear-gradient(135deg, #5a5c69 0%, #3a3b45 100%) !important;">
+                            <i class="bi bi-building me-2"></i>
+                            <h6 class="mb-0 fw-bold">Central Correspondence Region B</h6>
+                        </div>
+                        <div class="card-body bg-light">
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                    <tr>
+                                        <th>In Hindi</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceInHindiForRegionB}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>In English</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceInEnglishForRegionB}">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Total</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceTotalForRegionB}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>In Hindi %</th>
+                                        <td
+                                            th:text="${quarterlyProgress.centralCorrespondenceInHindiPerCentForRegionB}">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Target %</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceTargetForRegionB}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card mb-4 shadow-sm border-0">
+                        <div class="card-header text-white d-flex align-items-center"
+                            style="background: linear-gradient(135deg, #5a5c69 0%, #3a3b45 100%) !important;">
+                            <i class="bi bi-building me-2"></i>
+                            <h6 class="mb-0 fw-bold">Central Correspondence Region C</h6>
+                        </div>
+                        <div class="card-body bg-light">
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                    <tr>
+                                        <th>In Hindi</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceInHindiForRegionC}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>In English</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceInEnglishForRegionC}">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Total</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceTotalForRegionC}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>In Hindi %</th>
+                                        <td
+                                            th:text="${quarterlyProgress.centralCorrespondenceInHindiPerCentForRegionC}">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Target %</th>
+                                        <td th:text="${quarterlyProgress.centralCorrespondenceTargetForRegionC}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- State Correspondence Cards -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-4 shadow-sm border-0">
+                        <div class="card-header text-white d-flex align-items-center"
+                            style="background: linear-gradient(135deg, #858796 0%, #6c757d 100%) !important;">
+                            <i class="bi bi-geo-alt-fill me-2"></i>
+                            <h6 class="mb-0 fw-bold">State Correspondence Region A</h6>
+                        </div>
+                        <div class="card-body bg-light">
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                    <tr>
+                                        <th>In Hindi</th>
+                                        <td th:text="${quarterlyProgress.stateCorrespondenceInHindiForRegionA}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>In English</th>
+                                        <td th:text="${quarterlyProgress.stateCorrespondenceInEnglishForRegionA}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Total</th>
+                                        <td th:text="${quarterlyProgress.stateCorrespondenceTotalForRegionA}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>In Hindi %</th>
+                                        <td th:text="${quarterlyProgress.stateCorrespondenceInHindiPerCentForRegionA}">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Target %</th>
+                                        <td th:text="${quarterlyProgress.stateCorrespondenceInHindiTargetForRegionA}">
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card mb-4 shadow-sm border-0">
+                        <div class="card-header text-white d-flex align-items-center"
+                            style="background: linear-gradient(135deg, #858796 0%, #6c757d 100%) !important;">
+                            <i class="bi bi-geo-alt-fill me-2"></i>
+                            <h6 class="mb-0 fw-bold">State Correspondence Region B</h6>
+                        </div>
+                        <div class="card-body bg-light">
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                    <tr>
+                                        <th>In Hindi</th>
+                                        <td th:text="${quarterlyProgress.stateCorrespondenceInHindiForRegionB}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>In English</th>
+                                        <td th:text="${quarterlyProgress.stateCorrespondenceInEnglishForRegionB}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Total</th>
+                                        <td th:text="${quarterlyProgress.stateCorrespondenceTotalForRegionB}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>In Hindi %</th>
+                                        <td th:text="${quarterlyProgress.stateCorrespondenceInHindiPerCentForRegionB}">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Target %</th>
+                                        <td th:text="${quarterlyProgress.stateCorrespondenceInHindiTargetForRegionB}">
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notings Written Card -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header text-white d-flex align-items-center"
+                    style="background: linear-gradient(135deg, #4e73df 0%, #2653d3 100%) !important;">
+                    <i class="bi bi-pencil-square me-2"></i>
+                    <h5 class="mb-0 fw-bold">Notings Written</h5>
+                </div>
+                <div class="card-body bg-light">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr>
+                                <th>Hindi Noting</th>
+                                <td th:text="${quarterlyProgress.hindiNoting}"></td>
+                            </tr>
+                            <tr>
+                                <th>English Noting</th>
+                                <td th:text="${quarterlyProgress.englishNoting}"></td>
+                            </tr>
+                            <tr>
+                                <th>Total Noting</th>
+                                <td th:text="${quarterlyProgress.totalNoting}"></td>
+                            </tr>
+                            <tr>
+                                <th>Percent Hindi Noting</th>
+                                <td th:text="${quarterlyProgress.percentHindiNoting}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Expenditure On Advertisement Card -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header text-white d-flex align-items-center"
+                    style="background: linear-gradient(135deg, #36b9cc 0%, #258391 100%) !important;">
+                    <i class="bi bi-currency-rupee me-2"></i>
+                    <h5 class="mb-0 fw-bold">Expenditure On Advertisement</h5>
+                </div>
+                <div class="card-body bg-light">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr>
+                                <th>Expenditure In Hindi News Paper In Region A</th>
+                                <td th:text="${quarterlyProgress.expenditureInHindiNewsPaperInRegionA}"></td>
+                            </tr>
+                            <tr>
+                                <th>Expenditure In Hindi News Paper In Region B</th>
+                                <td th:text="${quarterlyProgress.expenditureInHindiNewsPaperInRegionB}"></td>
+                            </tr>
+                            <tr>
+                                <th>Expenditure In Hindi News Paper In Region C</th>
+                                <td th:text="${quarterlyProgress.expenditureInHindiNewsPaperInRegionC}"></td>
+                            </tr>
+                            <tr>
+                                <th>Expenditure In English News Paper In Region A</th>
+                                <td th:text="${quarterlyProgress.expenditureInEnglishNewsPaperInRegionA}"></td>
+                            </tr>
+                            <tr>
+                                <th>Expenditure In English News Paper In Region B</th>
+                                <td th:text="${quarterlyProgress.expenditureInEnglishNewsPaperInRegionB}"></td>
+                            </tr>
+                            <tr>
+                                <th>Expenditure In English News Paper In Region C</th>
+                                <td th:text="${quarterlyProgress.expenditureInEnglishNewsPaperInRegionC}"></td>
+                            </tr>
+                            <tr>
+                                <th>Expenditure In Other News Paper In Region A</th>
+                                <td th:text="${quarterlyProgress.expenditureInOtherNewsPaperInRegionA}"></td>
+                            </tr>
+                            <tr>
+                                <th>Expenditure In Other News Paper In Region B</th>
+                                <td th:text="${quarterlyProgress.expenditureInOtherNewsPaperInRegionB}"></td>
+                            </tr>
+                            <tr>
+                                <th>Expenditure In Other News Paper In Region C</th>
+                                <td th:text="${quarterlyProgress.expenditureInOtherNewsPaperInRegionC}"></td>
+                            </tr>
+                            <tr>
+                                <th>Expenditure In News Paper Total</th>
+                                <td th:text="${quarterlyProgress.expenditureInNewsPaperTotal}"></td>
+                            </tr>
+                            <tr th:if="${quarterlyProgress.proofOfExpenditureFileName != null}">
+                                <th>Proof of Expenditure File</th>
+                                <td>
+                                    <a th:href="@{/admin/quarterly-progress/download/proofOfExpenditure/{id}(id=${quarterlyProgress.id})}" target="_blank"
+                                       th:text="${quarterlyProgress.proofOfExpenditureFileName}"></a>
+                                </td>
+                            </tr>
+                            <tr th:if="${quarterlyProgress.proofOfExpenditureFileName == null}">
+                                <th>Proof of Expenditure File</th>
+                                <td class="text-muted">None</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- High Level Admin Meeting Card -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header text-white d-flex align-items-center"
+                    style="background: linear-gradient(135deg, #1cc88a 0%, #17a673 100%) !important;">
+                    <i class="bi bi-people-fill me-2"></i>
+                    <h5 class="mb-0 fw-bold">High Level Admin Meeting</h5>
+                </div>
+                <div class="card-body bg-light">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr>
+                                <th>High Level Admin Meeting Held</th>
+                                <td th:text="${quarterlyProgress.highLevelAdminMeetingHeld}"></td>
+                            </tr>
+                            <tr>
+                                <th>High Level Admin Meeting Held In Hindi</th>
+                                <td th:text="${quarterlyProgress.highLevelAdminMeetingHeldInHindi}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Achievement Card -->
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header text-white d-flex align-items-center"
+                    style="background: linear-gradient(135deg, #e74a3b 0%, #c93526 100%) !important;">
+                    <i class="bi bi-trophy-fill me-2"></i>
+                    <h5 class="mb-0 fw-bold">Specific Activities / Achievements</h5>
+                </div>
+                <div class="card-body bg-light">
+                    <div class="alert alert-info mb-3">
+                        राजभाषा संबंधी उल्लेखनीय कार्य/ उपलब्धियों का संक्षिप्त विवरण<br>
+                        Details of specific activities/ achievement relating to Official Language during the quarter:
+                    </div>
+                    <p class="mb-0" th:text="${quarterlyProgress.specificActivities}" style="white-space: pre-wrap;">
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="card mt-4 shadow-sm border-0">
+                <div class="card-body bg-light">
+                    <div class="row">
+                        <div class="col-12">
+                            <h5 class="card-title text-dark mb-3">
+                                <i class="bi bi-gear-fill me-2"></i>Actions
+                            </h5>
+                            <form th:action="@{'/admin/quarterly-progress/accept/' + ${quarterlyProgress.id}}"
+                                method="post" class="d-inline me-3">
+                                <button type="submit" class="btn btn-success btn-lg px-4 shadow-sm">
+                                    <i class="bi bi-check-circle-fill me-2"></i>Accept
+                                </button>
+                            </form>
+                            <form th:action="@{'/admin/quarterly-progress/referback/' + ${quarterlyProgress.id}}"
+                                method="post" class="d-inline me-3">
+                                <div class="input-group d-inline-flex shadow-sm" style="width: auto;">
+                                    <input type="text" name="remarks" class="form-control"
+                                        placeholder="Enter remarks to refer back" required style="width: 280px;" />
+                                    <button type="submit" class="btn btn-warning btn-lg">
+                                        <i class="bi bi-arrow-return-left me-2"></i>Refer Back
+                                    </button>
+                                </div>
+                            </form>
+                            <a th:href="@{/admin/quarterly-progress/list(status='APPROVED')}"
+                                class="btn btn-secondary btn-lg px-4 shadow-sm">
+                                <i class="bi bi-list-ul me-2"></i>Back to List
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>
